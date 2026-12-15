@@ -10,6 +10,14 @@ class Navigation extends BaseController
 {
     public function index()
     {
+        if (! $this->navigationTableExists()) {
+            return view('admin/appearance/navigation', [
+                'title' => 'Menu Navigasi',
+                'items' => [],
+                'migrationRequired' => true,
+            ]);
+        }
+
         $rows = db_connect()->table('navigation_items n')
             ->select('n.*, p.label AS parent_label')
             ->join('navigation_items p', 'p.id = n.parent_id', 'left')
@@ -17,6 +25,7 @@ class Navigation extends BaseController
             ->orderBy('n.id')
             ->get()
             ->getResultArray();
+
         $items = [];
         foreach ($rows as $row) {
             if ($row['parent_id'] === null) {
@@ -25,27 +34,24 @@ class Navigation extends BaseController
             }
         }
         foreach ($rows as $row) {
-            if ($row['parent_id'] !== null) {
-                $parentId = (int) $row['parent_id'];
-                if (isset($items[$parentId])) {
-                    $items[$parentId]['children'][] = $row;
-                } else {
-                    $row['children'] = [];
-                    $items[(int) $row['id']] = $row;
-                }
+            if ($row['parent_id'] !== null && isset($items[(int) $row['parent_id']])) {
+                $items[(int) $row['parent_id']]['children'][] = $row;
             }
         }
-        $items = array_values($items);
 
         return view('admin/appearance/navigation', [
             'title' => 'Menu Navigasi',
-            'items' => $items,
-            'configured' => $items !== [],
+            'items' => array_values($items),
+            'migrationRequired' => false,
         ]);
     }
 
     public function create()
     {
+        if (! $this->navigationTableExists()) {
+            return redirect()->to('/admin/navigation')->with('error', 'Tabel navigasi belum tersedia. Jalankan migrasi database terlebih dahulu.');
+        }
+
         return view('admin/appearance/navigation_form', [
             'title' => 'Tambah Menu',
             'item' => null,
@@ -55,6 +61,10 @@ class Navigation extends BaseController
 
     public function edit(int $id)
     {
+        if (! $this->navigationTableExists()) {
+            return redirect()->to('/admin/navigation')->with('error', 'Tabel navigasi belum tersedia. Jalankan migrasi database terlebih dahulu.');
+        }
+
         $item = db_connect()->table('navigation_items')->where('id', $id)->get()->getRowArray();
         if (! $item) {
             throw PageNotFoundException::forPageNotFound();
@@ -69,26 +79,34 @@ class Navigation extends BaseController
 
     public function store()
     {
+        if (! $this->navigationTableExists()) {
+            return redirect()->to('/admin/navigation')->with('error', 'Tabel navigasi belum tersedia. Jalankan migrasi database terlebih dahulu.');
+        }
+
         if (! $this->validateItem()) {
             return redirect()->back()->withInput()->with('error', $this->validationMessage());
         }
         if (! $this->publishAllowed()) {
-            return redirect()->back()->withInput()->with('error', 'Anda tidak memiliki izin untuk mengaktifkan tautan navigasi.');
+            return redirect()->back()->withInput()->with('error', 'Anda tidak memiliki izin untuk memublikasikan menu.');
         }
 
         $data = $this->itemData();
         $data['created_at'] = date('Y-m-d H:i:s');
         if (! db_connect()->table('navigation_items')->insert($data)) {
-            return redirect()->back()->withInput()->with('error', 'Tautan menu tidak dapat disimpan.');
+            return redirect()->back()->withInput()->with('error', 'Menu tidak dapat disimpan.');
         }
 
         (new ActivityLogModel())->record((int) session('userId'), 'navigation_item_created', 'navigation', 'Menambahkan menu: ' . $data['label']);
 
-        return redirect()->to('/admin/navigation')->with('success', 'Tautan menu berhasil ditambahkan.');
+        return redirect()->to('/admin/navigation')->with('success', 'Menu berhasil ditambahkan.');
     }
 
     public function update(int $id)
     {
+        if (! $this->navigationTableExists()) {
+            return redirect()->to('/admin/navigation')->with('error', 'Tabel navigasi belum tersedia. Jalankan migrasi database terlebih dahulu.');
+        }
+
         $db = db_connect();
         $item = $db->table('navigation_items')->where('id', $id)->get()->getRowArray();
         if (! $item) {
@@ -98,27 +116,32 @@ class Navigation extends BaseController
             return redirect()->back()->withInput()->with('error', $this->validationMessage());
         }
         if (! $this->publishAllowed()) {
-            return redirect()->back()->withInput()->with('error', 'Anda tidak memiliki izin untuk mengaktifkan tautan navigasi.');
+            return redirect()->back()->withInput()->with('error', 'Anda tidak memiliki izin untuk memublikasikan menu.');
         }
 
         $data = $this->itemData();
         $data['updated_at'] = date('Y-m-d H:i:s');
         if (! $db->table('navigation_items')->where('id', $id)->update($data)) {
-            return redirect()->back()->withInput()->with('error', 'Perubahan tautan menu tidak dapat disimpan.');
+            return redirect()->back()->withInput()->with('error', 'Perubahan menu tidak dapat disimpan.');
         }
 
         (new ActivityLogModel())->record((int) session('userId'), 'navigation_item_updated', 'navigation', 'Memperbarui menu: ' . $data['label']);
 
-        return redirect()->to('/admin/navigation')->with('success', 'Perubahan tautan menu berhasil disimpan.');
+        return redirect()->to('/admin/navigation')->with('success', 'Menu berhasil diperbarui.');
     }
 
     public function delete(int $id)
     {
+        if (! $this->navigationTableExists()) {
+            return redirect()->to('/admin/navigation')->with('error', 'Tabel navigasi belum tersedia. Jalankan migrasi database terlebih dahulu.');
+        }
+
         $db = db_connect();
         $item = $db->table('navigation_items')->where('id', $id)->get()->getRowArray();
         if (! $item) {
-            return redirect()->to('/admin/navigation')->with('error', 'Tautan menu tidak ditemukan.');
+            return redirect()->to('/admin/navigation')->with('error', 'Menu tidak ditemukan.');
         }
+
         $children = $db->table('navigation_items')->where('parent_id', $id)->countAllResults();
         $db->transBegin();
         if ($children > 0 && ! $db->table('navigation_items')->where('parent_id', $id)->delete()) {
@@ -129,7 +152,7 @@ class Navigation extends BaseController
         if (! $db->table('navigation_items')->where('id', $id)->delete() || ! $db->transStatus()) {
             $db->transRollback();
 
-            return redirect()->back()->with('error', 'Tautan menu tidak dapat dihapus.');
+            return redirect()->back()->with('error', 'Menu tidak dapat dihapus.');
         }
         $db->transCommit();
 
@@ -140,7 +163,7 @@ class Navigation extends BaseController
             'Menghapus menu: ' . $item['label'] . ($children > 0 ? ' beserta ' . $children . ' submenu' : '')
         );
 
-        return redirect()->to('/admin/navigation')->with('success', 'Tautan menu berhasil dihapus.');
+        return redirect()->to('/admin/navigation')->with('success', 'Menu berhasil dihapus.');
     }
 
     private function validateItem(?int $id = null): bool
@@ -175,7 +198,7 @@ class Navigation extends BaseController
                 return false;
             }
             if ($id !== null && db_connect()->table('navigation_items')->where('parent_id', $id)->countAllResults() > 0) {
-                $this->validator->setError('parent_id', 'Menu yang memiliki submenu tidak dapat dijadikan submenu lain.');
+                $this->validator->setError('parent_id', 'Menu yang memiliki submenu tidak dapat dijadikan submenu.');
 
                 return false;
             }
@@ -236,6 +259,11 @@ class Navigation extends BaseController
     {
         $errors = $this->validator->getErrors();
 
-        return $errors === [] ? 'Periksa kembali data tautan menu.' : (string) reset($errors);
+        return $errors === [] ? 'Periksa kembali data menu.' : (string) reset($errors);
+    }
+
+    private function navigationTableExists(): bool
+    {
+        return db_connect()->tableExists('navigation_items');
     }
 }

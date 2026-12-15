@@ -22,7 +22,7 @@
                     <div class="d-flex align-items-end p-3 text-white" style="min-height:180px;background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.1)),url('<?= esc($imagePreview) ?>') center/cover">
                         <div>
                             <span class="badge text-bg-light"><?= esc($slide['badge']) ?></span>
-                            <h3 class="h5 mt-2 mb-0"><?= esc($slide['title_line1'] . ' ' . $slide['title_line2']) ?></h3>
+                            <h3 class="h5 mt-2 mb-0"><?= esc(trim($slide['title_line1'] . ' ' . $slide['title_line2']) ?: '(Tanpa judul)') ?></h3>
                         </div>
                     </div>
                     <div class="card-body d-flex align-items-center justify-content-between gap-3">

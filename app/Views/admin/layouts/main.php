@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= esc($title ?? 'Dashboard') ?> | School CMS</title>
+    <title><?= esc($title ?? 'Dashboard') ?> | CMS SHARELL</title>
     <script>document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('theme') || 'light');</script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -46,7 +46,7 @@ $M = [
         ['Identitas Visual', 'palette', 'admin/appearance/identity', 'appearance.view'],
     ],
     'Interaksi & SEO' => [
-        ['Pesan Masuk', 'inbox', 'admin/soon/pesan-masuk', 'notifications.view'],
+        ['Pesan Masuk', 'inbox', 'admin/messages', 'notifications.view'],
         ['SEO & Analitik', 'graph-up', 'admin/soon/seo-analitik', 'seo.view'],
     ],
     'Sistem & Keamanan' => [
@@ -70,6 +70,14 @@ foreach ($M as $items) {
 }
 $ok = static fn (?string $perm) => $perm === null || can($perm);
 $gn = 0;
+$unread = 0;
+try {
+    if (can('notifications.view') && db_connect()->tableExists('messages')) {
+        $unread = db_connect()->table('messages')->where('status', 'new')->countAllResults();
+    }
+} catch (\Throwable $e) {
+    $unread = 0;
+}
 ?>
 <aside class="sidebar">
     <div class="brand"><i class="bi bi-layers-fill"></i> School CMS</div>
@@ -80,7 +88,7 @@ $gn = 0;
             <li class="glabel"><?= esc(strtoupper($group)) ?></li>
             <?php foreach ($vis as $it): ?>
                 <?php if (! isset($it[4])): ?>
-                    <li><a href="<?= base_url($it[2]) ?>" class="<?= $best === $it[2] ? 'active' : '' ?>"><i class="bi bi-<?= $it[1] ?>"></i><?= esc($it[0]) ?></a></li>
+                    <li><a href="<?= base_url($it[2]) ?>" class="<?= $best === $it[2] ? 'active' : '' ?>"><i class="bi bi-<?= $it[1] ?>"></i><?= esc($it[0]) ?><?php if ($it[2] === 'admin/messages' && $unread > 0): ?> <span class="badge text-bg-danger ms-auto"><?= (int) $unread ?></span><?php endif; ?></a></li>
                 <?php else:
                     $kids = array_filter($it[4], static fn ($c) => $ok($c[2]));
                     $open = in_array($best, array_column($kids, 1), true);

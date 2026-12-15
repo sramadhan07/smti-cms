@@ -1,0 +1,164 @@
+/* ==========================================================
+   NAV MODERN v3 – Korporat & Profesional (Tanpa Panah Utama)
+   Muat SETELAH site.css
+   ========================================================== */
+
+#mainNav.pro-nav {
+  --nav-primary: var(--kmp-navy, #003366);
+  --nav-accent: var(--blue, #0066b2);
+  --nav-active: var(--green, #009b4d);
+  --nav-ink: #1e293b;
+  --nav-muted: #64748b;
+  --nav-surface-hover: rgba(0, 102, 178, 0.07);
+  --nav-surface-active: rgba(0, 155, 77, 0.10);
+  --nav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-dur: 0.28s;
+}
+
+#mainNav.pro-nav #navMenu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+/* Item Menu Utama */
+#mainNav.pro-nav #navMenu > li > .nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62rem 1.05rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent !important;
+  color: var(--nav-ink) !important;
+  font: 600 0.89rem/1.2 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: color var(--nav-dur) var(--nav-ease), background-color var(--nav-dur) var(--nav-ease);
+}
+
+/* Garis indikator elegan di bagian bawah item */
+#mainNav.pro-nav #navMenu > li > .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 0;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--nav-accent);
+  transform: translateX(-50%);
+  transition: width var(--nav-dur) var(--nav-ease), background-color var(--nav-dur) var(--nav-ease);
+}
+
+/* Efek Hover Profesional: Latar biru sangat lembut + teks biru tua + garis melebar */
+#mainNav.pro-nav #navMenu > li > .nav-link:hover,
+#mainNav.pro-nav #navMenu > li > .nav-link:focus-visible,
+#mainNav.pro-nav #navMenu > li.nav-dropdown:hover > .nav-dropdown-toggle,
+#mainNav.pro-nav #navMenu > li > .nav-dropdown-toggle[aria-expanded="true"] {
+  color: var(--nav-accent) !important;
+  background: var(--nav-surface-hover) !important;
+}
+
+#mainNav.pro-nav #navMenu > li > .nav-link:hover::after,
+#mainNav.pro-nav #navMenu > li > .nav-link:focus-visible::after,
+#mainNav.pro-nav #navMenu > li.nav-dropdown:hover > .nav-dropdown-toggle::after,
+#mainNav.pro-nav #navMenu > li > .nav-dropdown-toggle[aria-expanded="true"]::after {
+  width: 22px;
+}
+
+/* Status Halaman Aktif: Teks hijau + latar mint halus + indikator hijau */
+#mainNav.pro-nav #navMenu > li > .nav-link.active,
+#mainNav.pro-nav #navMenu > li > .nav-link[aria-current="page"] {
+  color: var(--nav-active) !important;
+  background: var(--nav-surface-active) !important;
+  font-weight: 700;
+}
+
+#mainNav.pro-nav #navMenu > li > .nav-link.active::after,
+#mainNav.pro-nav #navMenu > li > .nav-link[aria-current="page"]::after {
+  width: 26px;
+  background: var(--nav-active);
+}
+
+/* Panel Dropdown Submenu */
+#mainNav.pro-nav .nav-dropdown {
+  position: relative;
+}
+
+/* Jembatan transparan agar dropdown tidak tertutup saat kursor digeser ke bawah */
+#mainNav.pro-nav .nav-dropdown::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+}
+
+#mainNav.pro-nav .nav-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 60;
+  min-width: 275px;
+  padding: 0.55rem;
+  margin: 0;
+  list-style: none;
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 4px 12px rgba(0, 51, 102, 0.05),
+    0 20px 44px -12px rgba(0, 51, 102, 0.18) !important;
+  transform-origin: top left;
+  animation: proNavDropIn 0.24s var(--nav-ease) both;
+}
+
+@keyframes proNavDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Item di dalam Submenu */
+#mainNav.pro-nav .nav-dropdown-panel li + li {
+  margin-top: 2px;
+}
+
+#mainNav.pro-nav .nav-dropdown-panel li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.95rem;
+  border-radius: 9px;
+  color: var(--nav-ink) !important;
+  background: transparent !important;
+  font: 600 0.86rem/1.35 'Plus Jakarta Sans', system-ui, sans-serif;
+  text-decoration: none !important;
+  transition:
+    background-color 0.22s var(--nav-ease),
+    color 0.22s var(--nav-ease),
+    padding-left 0.22s var(--nav-ease);
+}
+
+#mainNav.pro-nav .nav-dropdown-panel li a:hover,
+#mainNav.pro-nav .nav-dropdown-panel li a:focus-visible {
+  background: var(--nav-surface-hover) !important;
+  color: var(--nav-accent) !important;
+  padding-left: 1.2rem;
+}
+
+#mainNav.pro-nav .nav-dropdown-panel li a.active {
+  background: var(--nav-surface-active) !important;
+  color: var(--nav-active) !important;
+  font-weight: 700;
+}

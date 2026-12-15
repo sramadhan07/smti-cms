@@ -57,7 +57,7 @@ $newsPage = $newsPage ?? 1;
 $newsPages = $newsPages ?? 1;
 $newsTotal = $newsTotal ?? count($gridNews);
 $perPage = $perPage ?? 6;
-$newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $page . '#berita';
+$newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $page . '#berita-lainnya';
 ?>
 
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -66,16 +66,22 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
   <div class="swiper heroSwiper">
     <div class="swiper-wrapper">
       <?php foreach ($slides as $s): ?>
-      <div class="swiper-slide hero-slide">
+      <?php $hasText = trim($s['badge'] . $s['t1'] . $s['t2'] . $s['desc']) !== '' || (! empty($s['b1_t']) && ! empty($s['b1_u'])) || (! empty($s['b2_t']) && ! empty($s['b2_u'])); ?>
+      <div class="swiper-slide hero-slide<?= $hasText ? '' : ' no-text' ?>">
+        <?php if ($s['img'] !== ''): ?>
         <div class="hero-bg" style="background-image:url('<?= esc($s['img']) ?>')"></div>
         <div class="hero-overlay"></div>
+        <img class="hero-photo" src="<?= esc($s['img']) ?>" alt="">
+        <?php endif; ?>
         <div class="hero-content">
-          <div class="mask"><div class="anim-up d1"><span class="tag-hero"><?= esc($s['badge']) ?></span></div></div>
+          <?php if ($s['badge'] !== ''): ?><div class="mask"><div class="anim-up d1"><span class="tag-hero"><?= esc($s['badge']) ?></span></div></div><?php endif; ?>
+          <?php if ($s['t1'] !== '' || $s['t2'] !== ''): ?>
           <h1>
-            <span class="mask"><span class="anim-up d2" style="display:block"><?= esc($s['t1']) ?></span></span>
-            <span class="mask"><span class="anim-up d3 mint-grad" style="display:block"><?= esc($s['t2']) ?></span></span>
+            <?php if ($s['t1'] !== ''): ?><span class="mask"><span class="anim-up d2" style="display:block"><?= esc($s['t1']) ?></span></span><?php endif; ?>
+            <?php if ($s['t2'] !== ''): ?><span class="mask"><span class="anim-up d3 mint-grad" style="display:block"><?= esc($s['t2']) ?></span></span><?php endif; ?>
           </h1>
-          <div class="mask"><p class="anim-up d4"><?= esc($s['desc']) ?></p></div>
+          <?php endif; ?>
+          <?php if ($s['desc'] !== ''): ?><div class="mask"><p class="anim-up d4"><?= esc($s['desc']) ?></p></div><?php endif; ?>
             <?php if ((! empty($s['b1_t']) && ! empty($s['b1_u'])) || (! empty($s['b2_t']) && ! empty($s['b2_u']))): ?>
               <div class="mask">
                 <div class="cta anim-up d4">
@@ -100,14 +106,7 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
   <?php for ($i = 0; $i < 4; $i++): foreach (['Inovasi', 'Kompetensi', 'Karakter', 'Industri 4.0', 'Prestasi', 'Profesional'] as $k): ?><span><?= $k ?></span><b>&#10022;</b><?php endforeach; endfor; ?>
 </div></div>
 
-<section class="sec" style="padding-bottom:2rem">
-  <div class="stats rv">
-    <div><strong class="brand-grad" data-n="30" data-s="+">0</strong><small>Tahun Berpengalaman</small></div>
-    <div><strong class="brand-grad" data-n="1000" data-s="+">0</strong><small>Peserta Didik</small></div>
-    <div><strong class="brand-grad" data-n="90" data-s="%">0</strong><small>Lulusan Terserap</small></div>
-    <div><strong class="brand-grad" data-n="50" data-s="+">0</strong><small>Mitra Industri</small></div>
-  </div>
-</section>
+<?= $this->include('partials/stats') ?>
 
 <section class="sec" id="keahlian">
   <span class="tag rv">Keahlian</span>
@@ -132,6 +131,56 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
     <?php endforeach; ?>
   </div>
 </section>
+
+
+
+<!-- LAYANAN -->
+
+<section class="sec" id="layanan">
+  <span class="tag rv">Layanan Sekolah</span>
+  <h2 class="rv">Layanan<span class="brand-grad">SMK SMTI Banda Aceh</span>.</h2>
+
+  <div class="svc-bento-grid">
+    <?php foreach ([
+      ['01', 'Pelayanan Publik', 'Legalisir dokumen, SKL & info publik.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80'],
+      ['02', 'Informasi PPID', 'Permohonan & tracking dokumen resmi.', 'https://ppid.smksmtiaceh.sch.id/tracking.php', 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80'],
+      ['03', 'Penerimaan Siswa', 'Alur pendaftaran & syarat SPMB.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=80'],
+      ['04', 'Sertifikasi LSP-P1', 'Uji kompetensi berstandar BNSP.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80'],
+      ['05', 'Praktik Industri', 'Standar & fasilitasi PKL industri.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80'],
+      ['06', 'Perpustakaan', 'Koleksi buku & keanggotaan pustaka.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80'],
+      ['07', 'SPP & Administrasi', 'Tagihan SPP & layanan tata usaha.', 'https://sigma.smksmtiaceh.sch.id/', 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80'],
+      ['08', 'Pelaporan & UKS', 'WBS, SP4N Lapor! & layanan UKS.', 'https://smksmtiaceh.sch.id/layanan-pelaporan/', 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80']
+    ] as $idx => $s): ?>
+    <a href="<?= esc($s[3]) ?>"
+       class="svc-bento-card rv"
+       style="--d:<?= number_format(($idx % 4) * 0.06, 2) ?>s"
+       target="_blank"
+       rel="noopener noreferrer">
+      <div class="svc-bento-bg" style="background-image:url('<?= esc($s[4]) ?>')"></div>
+      <div class="svc-bento-shade"></div>
+      <div class="svc-bento-glare" aria-hidden="true"></div>
+
+      <div class="svc-bento-top">
+        <span class="svc-bento-num">#<?= esc($s[0]) ?></span>
+        <span class="svc-bento-arrow" aria-hidden="true">&nearr;</span>
+      </div>
+
+      <div class="svc-bento-content">
+        <h3><?= esc($s[1]) ?></h3>
+        <div class="svc-bento-reveal">
+          <p><?= esc($s[2]) ?></p>
+          <span class="svc-bento-cta">Akses Layanan &rarr;</span>
+        </div>
+      </div>
+    </a>
+    <?php endforeach; ?>
+  </div>
+</section>
+
+
+
+
+
 
 <?php if (! empty($featuredNews) || ! empty($gridNews) || ! empty($announcementNews)): ?>
 <section class="sec-soft" id="berita">
@@ -202,7 +251,8 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
     <?php endif; ?>
 
     <!-- 6 Card Berita dengan Navigasi Halaman -->
-    <div class="news-sub-header rv">
+    <div id="berita-lainnya" aria-live="polite">
+    <div class="news-sub-header">
       <span class="news-sub-title">Berita Lainnya</span>
       <?php if ($newsTotal > 0): ?>
         <span class="news-sub-count">Menampilkan <?= (($newsPage - 1) * $perPage) + 1 ?>–<?= (($newsPage - 1) * $perPage) + count($gridNews) ?> dari <?= $newsTotal ?> berita</span>
@@ -232,77 +282,51 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
       <p class="news-empty">Belum ada berita lainnya.</p>
     <?php endif; ?>
 
-    <?php if ($newsTotal > 0): ?>
-    <nav class="news-pager" aria-label="Navigasi halaman berita">
+    <?php if ($newsPages > 1): ?>
+    <?php
+      $pageList = [];
+      foreach (range(1, $newsPages) as $n) {
+          if ($n === 1 || $n === $newsPages || abs($n - $newsPage) <= 1) {
+              $pageList[] = $n;
+          } elseif (end($pageList) !== '…') {
+              $pageList[] = '…';
+          }
+      }
+    ?>
+    <nav class="news-pager home-pager" aria-label="Navigasi halaman berita">
       <?php if ($newsPage > 1): ?>
-        <a class="pager-btn" rel="prev" href="<?= esc($newsPageUrl($newsPage - 1)) ?>">&larr; Sebelumnya</a>
+        <a class="pager-btn" rel="prev" href="<?= esc($newsPageUrl($newsPage - 1)) ?>" aria-label="Halaman sebelumnya"><span aria-hidden="true">&larr;</span><span class="lbl">Sebelumnya</span></a>
       <?php else: ?>
-        <span class="pager-btn is-disabled" aria-disabled="true">&larr; Sebelumnya</span>
+        <span class="pager-btn is-disabled" aria-disabled="true"><span aria-hidden="true">&larr;</span><span class="lbl">Sebelumnya</span></span>
       <?php endif; ?>
 
-      <div class="pager-pages" aria-label="Pilih halaman">
-        <?php for ($p = 1; $p <= $newsPages; $p++): ?>
-          <?php if ($p === $newsPage): ?>
+      <div class="pager-pages">
+        <?php foreach ($pageList as $p): ?>
+          <?php if ($p === '…'): ?>
+            <span class="pager-gap" aria-hidden="true">&hellip;</span>
+          <?php elseif ($p === $newsPage): ?>
             <span class="pager-num active" aria-current="page"><?= $p ?></span>
           <?php else: ?>
-            <a class="pager-num" href="<?= esc($newsPageUrl($p)) ?>"><?= $p ?></a>
+            <a class="pager-num" href="<?= esc($newsPageUrl($p)) ?>" aria-label="Halaman <?= $p ?>"><?= $p ?></a>
           <?php endif; ?>
-        <?php endfor; ?>
+        <?php endforeach; ?>
       </div>
 
       <?php if ($newsPage < $newsPages): ?>
-        <a class="pager-btn" rel="next" href="<?= esc($newsPageUrl($newsPage + 1)) ?>">Berikutnya &rarr;</a>
+        <a class="pager-btn" rel="next" href="<?= esc($newsPageUrl($newsPage + 1)) ?>" aria-label="Halaman berikutnya"><span class="lbl">Berikutnya</span><span aria-hidden="true">&rarr;</span></a>
       <?php else: ?>
-        <span class="pager-btn is-disabled" aria-disabled="true">Berikutnya &rarr;</span>
+        <span class="pager-btn is-disabled" aria-disabled="true"><span class="lbl">Berikutnya</span><span aria-hidden="true">&rarr;</span></span>
       <?php endif; ?>
     </nav>
     <?php endif; ?>
+    </div>
   </div>
 </section>
 <?php endif; ?>
 
 
 
-<section class="sec" id="layanan">
-  <span class="tag rv">Layanan Sekolah</span>
-  <h2 class="rv">Layanan<span class="brand-grad">SMK SMTI Banda Aceh</span>.</h2>
 
-  <div class="svc-bento-grid">
-    <?php foreach ([
-      ['01', 'Pelayanan Publik', 'Legalisir dokumen, SKL & info publik.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80'],
-      ['02', 'Informasi PPID', 'Permohonan & tracking dokumen resmi.', 'https://ppid.smksmtiaceh.sch.id/tracking.php', 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80'],
-      ['03', 'Penerimaan Siswa', 'Alur pendaftaran & syarat SPMB.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=80'],
-      ['04', 'Sertifikasi LSP-P1', 'Uji kompetensi berstandar BNSP.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80'],
-      ['05', 'Praktik Industri', 'Standar & fasilitasi PKL industri.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80'],
-      ['06', 'Perpustakaan', 'Koleksi buku & keanggotaan pustaka.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80'],
-      ['07', 'SPP & Administrasi', 'Tagihan SPP & layanan tata usaha.', 'https://sigma.smksmtiaceh.sch.id/', 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80'],
-      ['08', 'Pelaporan & UKS', 'WBS, SP4N Lapor! & layanan UKS.', 'https://smksmtiaceh.sch.id/layanan-pelaporan/', 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80']
-    ] as $idx => $s): ?>
-    <a href="<?= esc($s[3]) ?>"
-       class="svc-bento-card rv"
-       style="--d:<?= number_format(($idx % 4) * 0.06, 2) ?>s"
-       target="_blank"
-       rel="noopener noreferrer">
-      <div class="svc-bento-bg" style="background-image:url('<?= esc($s[4]) ?>')"></div>
-      <div class="svc-bento-shade"></div>
-      <div class="svc-bento-glare" aria-hidden="true"></div>
-
-      <div class="svc-bento-top">
-        <span class="svc-bento-num">#<?= esc($s[0]) ?></span>
-        <span class="svc-bento-arrow" aria-hidden="true">&nearr;</span>
-      </div>
-
-      <div class="svc-bento-content">
-        <h3><?= esc($s[1]) ?></h3>
-        <div class="svc-bento-reveal">
-          <p><?= esc($s[2]) ?></p>
-          <span class="svc-bento-cta">Akses Layanan &rarr;</span>
-        </div>
-      </div>
-    </a>
-    <?php endforeach; ?>
-  </div>
-</section>
 
 
 

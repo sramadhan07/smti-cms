@@ -98,15 +98,15 @@ class HeroSlider extends BaseController
     private function validateSlide(): bool
     {
         $rules = [
-            'badge' => 'required|max_length[100]',
-            'title_line1' => 'required|max_length[150]',
-            'title_line2' => 'required|max_length[150]',
-            'description' => 'required|max_length[2000]',
+            'badge' => 'permit_empty|max_length[100]',
+            'title_line1' => 'permit_empty|max_length[150]',
+            'title_line2' => 'permit_empty|max_length[150]',
+            'description' => 'permit_empty|max_length[2000]',
             'button1_text' => 'permit_empty|max_length[80]',
             'button1_url' => 'permit_empty|max_length[500]',
             'button2_text' => 'permit_empty|max_length[80]',
             'button2_url' => 'permit_empty|max_length[500]',
-            'image_url' => 'required|max_length[500]',
+            'image_url' => 'permit_empty|max_length[500]',
             'sort_order' => 'permit_empty|integer|greater_than_equal_to[0]',
             'status' => 'required|in_list[draft,publish]',
         ];
@@ -115,7 +115,7 @@ class HeroSlider extends BaseController
         }
 
         $imageUrl = trim((string) $this->request->getPost('image_url'));
-        if (! $this->isSafeUrl($imageUrl, true)) {
+        if ($imageUrl !== '' && ! $this->isSafeUrl($imageUrl, true)) {
             $this->validator->setError('image_url', 'Gunakan URL HTTPS atau path gambar dari /uploads/media/.');
 
             return false;

@@ -84,6 +84,12 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
     $routes->get('appearance/identity', 'Admin\SiteIdentity::index', ['filter' => 'permission:appearance.view']);
     $routes->post('appearance/identity', 'Admin\SiteIdentity::update', ['filter' => 'permission:appearance.edit']);
 
+    // Pesan masuk dari pengunjung
+    $routes->get('messages', 'Admin\Messages::index', ['filter' => 'permission:notifications.view']);
+    $routes->get('messages/(:num)', 'Admin\Messages::show/$1', ['filter' => 'permission:notifications.view']);
+    $routes->post('messages/(:num)/status', 'Admin\Messages::setStatus/$1', ['filter' => 'permission:notifications.edit']);
+    $routes->post('messages/(:num)/delete', 'Admin\Messages::delete/$1', ['filter' => 'permission:notifications.delete']);
+
     // Modul yang belum dibuat
     $routes->get('soon/(:segment)', 'Admin\Soon::show/$1');
 
@@ -114,4 +120,7 @@ $routes->get('struktur-organisasi', 'Frontend\StaffDirectory::organization');
 $routes->get('guru-wali-kelas', 'Frontend\StaffDirectory::teachers');
 $routes->get('staf-tata-usaha', 'Frontend\StaffDirectory::administrativeStaff');
 $routes->get('keahlian/(:segment)', 'Frontend\Keahlian::show/$1');
+$routes->get('pesan', 'Frontend\Pesan::index');
+$routes->get('pesan/soal', 'Frontend\Pesan::soal');
+$routes->post('pesan', 'Frontend\Pesan::send');
 $routes->get('(:segment)', 'Frontend\Page::show/$1'); // halaman dinamis dari CMS

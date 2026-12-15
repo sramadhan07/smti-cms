@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <?php $isEdit = $item !== null; ?>
-<div class="card shadow-sm border-0" style="max-width:700px">
+<div class="card shadow-sm border-0" style="max-width:760px">
     <div class="card-body p-4">
         <form action="<?= $isEdit ? base_url('admin/navigation/' . (int) $item['id'] . '/update') : base_url('admin/navigation/store') ?>" method="post">
             <?= csrf_field() ?>
@@ -15,7 +15,6 @@
                         <option value="<?= (int) $parent['id'] ?>" <?= $parentId === (string) $parent['id'] ? 'selected' : '' ?>>Submenu dari <?= esc($parent['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <div class="form-text">Pilih menu induk untuk menampilkan tautan ini sebagai submenu. Maksimal satu tingkat submenu.</div>
             </div>
             <div class="mb-3">
                 <label for="menuLabel" class="form-label">Teks menu</label>
@@ -24,7 +23,7 @@
             <div class="mb-3">
                 <label for="menuUrl" class="form-label">Tautan</label>
                 <input id="menuUrl" name="url" class="form-control" maxlength="500" placeholder="/profil, #kontak, atau https://..." value="<?= esc(old('url', $item['url'] ?? '')) ?>" required>
-                <div class="form-text">Gunakan path lokal yang diawali /, anchor seperti #kontak, atau URL HTTPS.</div>
+                <div class="form-text">Gunakan path internal, anchor, atau URL HTTPS.</div>
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
@@ -36,7 +35,7 @@
                     <?php $status = old('status', $item['status'] ?? 'draft'); ?>
                     <select id="menuStatus" name="status" class="form-select">
                         <option value="draft" <?= $status === 'draft' ? 'selected' : '' ?>>Draft</option>
-                        <?php if (can('navigation.publish')): ?><option value="publish" <?= $status === 'publish' ? 'selected' : '' ?>>Aktif</option><?php endif; ?>
+                        <?php if (can('navigation.publish')): ?><option value="publish" <?= $status === 'publish' ? 'selected' : '' ?>>Publikasikan</option><?php endif; ?>
                     </select>
                 </div>
             </div>
@@ -45,7 +44,7 @@
                 <input class="form-check-input" type="checkbox" name="target_blank" value="1" id="targetBlank" <?= $targetBlank ? 'checked' : '' ?>>
                 <label class="form-check-label" for="targetBlank">Buka tautan di tab baru</label>
             </div>
-            <button type="submit" class="btn btn-primary">Simpan</button>
+            <button type="submit" class="btn btn-primary">Simpan Menu</button>
             <a href="<?= base_url('admin/navigation') ?>" class="btn btn-light">Batal</a>
         </form>
     </div>

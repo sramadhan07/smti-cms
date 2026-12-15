@@ -2,12 +2,12 @@
   var d = document, b = d.body, R = matchMedia('(prefers-reduced-motion:reduce)').matches;
   b.classList.add('js');
 
-  addEventListener('load', function () {
+  d.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () {
       var p = d.getElementById('pre');
       p && p.classList.add('done');
       b.classList.add('ready');
-    }, R || !d.getElementById('pre') ? 0 : 1300);
+    }, R || !d.getElementById('pre') ? 0 : 1800);
   });
 
   // Scroll progress bar (viral motion indicator)
@@ -171,9 +171,9 @@
         return;
       }
       ind.style.width = a.offsetWidth + 'px';
-      ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+      ind.style.transform = 'translateX(' + (a.getBoundingClientRect().left - ul.getBoundingClientRect().left) + 'px)';
       ind.style.opacity = 1;
-      ind.classList.toggle('hv', !!h && a !== act);
+      ind.classList.toggle('hv', !!h);
       links.forEach(function (l) { l.classList.toggle('lit', l === a); });
     };
     var rest = function () { go(act, false); };
@@ -202,6 +202,29 @@
     });
     d.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') closeDropdowns();
+    });
+  }
+
+  var navMenuToggle = d.getElementById('navMenuToggle');
+  var navCenter = d.querySelector('.nav-center');
+  if (navMenuToggle && navCenter) {
+    var closeCompactMenu = function () {
+      navCenter.classList.remove('compact-open');
+      navMenuToggle.setAttribute('aria-expanded', 'false');
+    };
+    navMenuToggle.addEventListener('click', function () {
+      var opening = !navCenter.classList.contains('compact-open');
+      navCenter.classList.toggle('compact-open', opening);
+      navMenuToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    });
+    d.addEventListener('click', function (event) {
+      if (!navCenter.contains(event.target) && !navMenuToggle.contains(event.target)) closeCompactMenu();
+    });
+    d.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeCompactMenu();
+    });
+    navCenter.addEventListener('click', function (event) {
+      if (event.target.closest('a')) closeCompactMenu();
     });
   }
 
@@ -248,4 +271,40 @@
     });
     m.addEventListener('pointerleave', function () { m.style.transform = ''; });
   });
+})();
+
+
+
+/* Pindah halaman "Berita Lainnya" tanpa memuat ulang seluruh halaman */
+(function () {
+  var box = document.getElementById('berita-lainnya');
+  if (!box || !window.fetch || !window.DOMParser) return;
+  var busy = false;
+
+  function go(url, push) {
+    if (busy) return;
+    busy = true;
+    box.classList.add('is-loading');
+    fetch(url, { headers: { 'X-Requested-With': 'fetch' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (html) {
+        var next = new DOMParser().parseFromString(html, 'text/html').getElementById('berita-lainnya');
+        if (!next) throw new Error('blok tidak ditemukan');
+        box.innerHTML = next.innerHTML;
+        if (push) history.pushState({ news: 1 }, '', url);
+        var nav = document.getElementById('mainNav');
+        var y = box.getBoundingClientRect().top + window.pageYOffset - (nav ? nav.offsetHeight : 0) - 16;
+        window.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+      })
+      .catch(function () { location.href = url; })
+      .then(function () { busy = false; box.classList.remove('is-loading'); });
+  }
+
+  box.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a.pager-num, a.pager-btn') : null;
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go(a.href, true);
+  });
+  window.addEventListener('popstate', function () { go(location.href, false); });
 })();
