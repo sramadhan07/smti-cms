@@ -13,7 +13,7 @@ use App\Models\ActivityLogModel;
 class Reports extends BaseController
 {
     private const TYPES = [
-        'pengelolaan' => 'Laporan Pengelolaan dan Statistik Website',
+        'pengelolaan' => 'Laporan Komprehensif Website',
         'kip'         => 'Laporan Keterbukaan Informasi Publik',
     ];
 

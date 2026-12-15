@@ -7,7 +7,7 @@
 
 <div class="card shadow-sm border-0">
     <div class="card-body">
-        <h5 class="mb-1">Laporan Pengelolaan dan Statistik Website</h5>
+        <h5 class="mb-1">Laporan Komprehensif Website</h5>
         <p class="text-muted small mb-3">Statistik pengunjung diambil otomatis dari aktivitas website. Data yang tidak tersedia dari server ditulis <strong>[Belum diisi]</strong>.</p>
 
         <form method="post" action="<?= base_url('admin/laporan/unduh') ?>">

@@ -37,9 +37,7 @@ $metric = static function (array $current, array $previous, string $key, bool $d
     }
 
     $delta = $currentNumeric - $previousNumeric;
-    $percent = $previousNumeric != 0.0
-        ? ($delta / $previousNumeric) * 100
-        : null;
+    $percent = $previousNumeric != 0.0 ? ($delta / $previousNumeric) * 100 : null;
 
     return [
         'delta' => $duration
@@ -55,188 +53,224 @@ $stats = $m['stats'];
 $compliance = $m['compliance'];
 $technical = $m['technical'];
 $period = $d($from) . ' s/d ' . $d($to);
+$websiteName = $text($identity['institution']);
 ?>
 
 <div class="kop center">
-    <h1>LAPORAN PENGELOLAAN DAN STATISTIK WEBSITE</h1>
-    <div><strong><?= esc(strtoupper($text($identity['institution']))) ?></strong></div>
+    <h1>LAPORAN KOMPREHENSIF WEBSITE</h1>
+    <div><strong><?= esc(strtoupper($websiteName)) ?></strong></div>
     <div class="muted"><?= esc($text($identity['website'])) ?></div>
 </div>
 
-<p class="center">Periode laporan: <strong><?= esc($period) ?></strong><br>
-Periode pembanding: <strong><?= esc($text($identity['comparison_period'])) ?></strong></p>
-
-<h2>IDENTITAS LAPORAN</h2>
 <table>
-    <tr><th style="width:34%">Uraian</th><th>Keterangan</th></tr>
-    <tr><td>Nama instansi/unit kerja</td><td><?= esc($text($identity['institution'])) ?></td></tr>
-    <tr><td>Alamat website</td><td><?= esc($text($identity['website'])) ?></td></tr>
-    <tr><td>Periode laporan</td><td><?= esc($period) ?></td></tr>
-    <tr><td>Periode pembanding</td><td><?= esc($text($identity['comparison_period'])) ?></td></tr>
-    <tr><td>Sumber data statistik</td><td><?= esc($text($identity['data_source'])) ?></td></tr>
-    <tr><td>Penyusun</td><td><?= esc($text($identity['preparer_name'])) ?>, NIP <?= esc($text($identity['preparer_nip'])) ?>, <?= esc($text($identity['preparer_position'])) ?></td></tr>
-    <tr><td>Pimpinan pengesah</td><td><?= esc($text($identity['approver_name'])) ?>, NIP <?= esc($text($identity['approver_nip'])) ?>, <?= esc($text($identity['approver_position'])) ?></td></tr>
+    <tr><th style="width:34%">Nama Website</th><td><?= esc($websiteName) ?></td></tr>
+    <tr><th>Jenis Website</th><td>Portal Informasi Sekolah</td></tr>
+    <tr><th>Periode Pelaporan</th><td><?= esc($period) ?></td></tr>
+    <tr><th>Disusun Oleh</th><td><?= esc($text($identity['preparer_name'])) ?> — <?= esc($text($identity['preparer_position'])) ?> (NIP <?= esc($text($identity['preparer_nip'])) ?>)</td></tr>
+    <tr><th>Ditujukan Kepada</th><td>[Belum diisi]</td></tr>
+    <tr><th>Tanggal Laporan</th><td><?= esc($d($printed)) ?></td></tr>
+    <tr><th>Sumber Data Statistik</th><td><?= esc($text($identity['data_source'])) ?></td></tr>
+    <tr><th>Periode Pembanding</th><td><?= esc($text($identity['comparison_period'])) ?></td></tr>
 </table>
 
-<h2>BAB I PENDAHULUAN</h2>
-<h3>A. Latar Belakang</h3>
-<p>Laporan ini disusun untuk menggambarkan pengelolaan website, statistik kunjungan, keterbukaan informasi publik, pemeliharaan teknis, dan keamanan informasi pada instansi pemerintah. Penyusunan dilakukan sebagai bentuk akuntabilitas dan pengendalian pengelolaan layanan informasi berbasis website.</p>
-
-<h3>B. Tujuan</h3>
-<p>Laporan bertujuan untuk mengevaluasi kinerja website, membandingkan statistik periode berjalan dengan periode pembanding, menilai kepatuhan terhadap ketentuan yang berlaku, mencatat pemeliharaan teknis dan keamanan, serta menetapkan tindak lanjut atas kendala yang ditemukan.</p>
-
-<h3>C. Dasar Hukum</h3>
-<ol>
-    <li>Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik.</li>
-    <li>Peraturan Presiden Nomor 95 Tahun 2018 tentang Sistem Pemerintahan Berbasis Elektronik.</li>
-    <li>Peraturan Menteri Komunikasi dan Digital Nomor 5 Tahun 2025 tentang Domain Pemerintah dan Penyelenggara Sistem Elektronik Lingkup Publik.</li>
-</ol>
-
-<h3>D. Ringkasan Eksekutif</h3>
-<p>Ringkasan ini disusun berdasarkan data yang tercatat pada periode laporan dan data pembanding yang disampaikan dalam laporan ini. Data yang tidak tersedia ditandai sebagai <strong>[Belum diisi]</strong> dan tidak dijadikan dasar simpulan kuantitatif.</p>
+<h2>1. Ringkasan Eksekutif <span class="muted">(Executive Summary)</span></h2>
+<h3>1.1 Ikhtisar Performa Utama (KPI Utama)</h3>
 <table>
-    <tr><th>Aspek</th><th>Status/ringkasan</th></tr>
-    <tr><td>Statistik pengunjung</td><td>Sumber data: <?= esc($text($identity['data_source'])) ?>.</td></tr>
-    <tr><td>Kepatuhan regulasi</td><td>Domain: <?= esc($text($compliance['domain_status'])) ?>; PSE: <?= esc($text($compliance['pse_status'])) ?>.</td></tr>
-    <tr><td>Pemeliharaan teknis</td><td>Uptime <?= esc($text($technical['uptime'])) ?>%; downtime <?= esc($text($technical['downtime'])) ?>.</td></tr>
-    <tr><td>Keamanan</td><td>Insiden keamanan: <?= esc($text($technical['security_incidents'])) ?>.</td></tr>
-</table>
-
-<h2>BAB II STATISTIK WEBSITE DAN ANALISIS TREN</h2>
-<h3>A. Statistik Pengunjung</h3>
-<table>
-    <tr><th>Indikator</th><th class="n">Periode Ini</th><th class="n">Periode Lalu</th><th class="n">Selisih</th><th class="n">Perubahan</th></tr>
+    <tr><th>Metrik Utama</th><th class="n">Periode Sebelumnya</th><th class="n">Periode Ini</th><th class="n">Perubahan</th><th>Target</th><th>Status</th></tr>
     <?php
-    $metricLabels = [
-        'users' => 'Total pengunjung (users)',
-        'new_users' => 'Pengunjung baru',
-        'returning_users' => 'Pengunjung kembali',
-        'sessions' => 'Total sesi',
-        'pageviews' => 'Tayangan halaman',
-        'pages_per_session' => 'Halaman per sesi',
-        'avg_duration' => 'Rata-rata durasi kunjungan',
-        'engagement_rate' => 'Rasio keterlibatan',
+    $kpi = [
+        'users' => 'Total Pengunjung (Users)',
+        'sessions' => 'Sesi (Sessions)',
+        'pageviews' => 'Tayangan Halaman (Pageviews)',
+        'engagement_rate' => 'Bounce Rate / Engagement Rate',
+        'avg_duration' => 'Rata-rata Durasi Sesi',
     ];
-    foreach ($metricLabels as $key => $label):
+    foreach ($kpi as $key => $label):
         $change = $metric($stats['current'], $stats['previous'], $key, $key === 'avg_duration');
-        $currentDisplay = $key === 'avg_duration'
+        $current = $key === 'avg_duration'
             ? $text($stats['current'][$key])
             : $number($stats['current'][$key]) . ($key === 'engagement_rate' && is_numeric($stats['current'][$key]) ? '%' : '');
-        $previousDisplay = $key === 'avg_duration'
+        $previous = $key === 'avg_duration'
             ? $text($stats['previous'][$key])
             : $number($stats['previous'][$key]) . ($key === 'engagement_rate' && is_numeric($stats['previous'][$key]) ? '%' : '');
     ?>
         <tr>
             <td><?= esc($label) ?></td>
-            <td class="n"><?= esc($currentDisplay) ?></td>
-            <td class="n"><?= esc($previousDisplay) ?></td>
-            <td class="n"><?= esc($change['delta']) ?></td>
+            <td class="n"><?= esc($previous) ?></td>
+            <td class="n"><?= esc($current) ?></td>
             <td class="n"><?= esc($change['percent']) ?></td>
+            <td>[Belum diisi]</td>
+            <td>[Belum diisi]</td>
         </tr>
+    <?php endforeach; ?>
+    <tr><td>Konversi / Transaksi / Leads</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <tr><td>Conversion Rate (CR)</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <tr><td>Pendapatan / Nilai Lead (Revenue)</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+</table>
+
+<h3>1.2 Sorotan Pencapaian (Highlights)</h3>
+<ul>
+    <li>Website mencatat <?= esc($number($stats['current']['pageviews'])) ?> tayangan halaman pada periode laporan.</li>
+    <li>Konten baru pada periode ini: <?= $n($s['posts_new']) ?> berita/pengumuman dan <?= $n($s['pages_new']) ?> halaman statis.</li>
+    <li>Informasi pencapaian kampanye atau fitur baru lainnya: <strong>[Belum diisi]</strong>.</li>
+</ul>
+
+<h3>1.3 Kendala Utama &amp; Risiko (Challenges &amp; Risks)</h3>
+<?php if ($technical['issues'] !== []): ?>
+    <ul>
+        <?php foreach ($technical['issues'] as $row): ?>
+            <li><?= esc($text($row['issue'] ?? '')) ?><?= ! empty($row['root_cause']) ? ' — akar masalah: ' . esc($row['root_cause']) : '' ?></li>
+        <?php endforeach; ?>
+    </ul>
+<?php else: ?>
+    <p>[Belum diisi]</p>
+<?php endif; ?>
+
+<h2>2. Analitik Trafik &amp; Perilaku Pengguna <span class="muted">(Web Analytics)</span></h2>
+<h3>2.1 Sumber Trafik (Traffic Channels)</h3>
+<table>
+    <tr><th>Kanal / Sumber Trafik</th><th class="n">Users</th><th class="n">Sessions</th><th class="n">Pangsa Trafik</th><th class="n">Engagement Rate</th><th class="n">Konversi</th><th>Revenue</th></tr>
+    <?php foreach ($stats['traffic'] as $row): ?>
+        <tr>
+            <td><?= esc($text($row['source'] ?? '')) ?></td>
+            <td>[Belum diisi]</td>
+            <td class="n"><?= esc($number($row['sessions'] ?? '')) ?></td>
+            <td class="n"><?= esc($number($row['percentage'] ?? '')) ?><?= is_numeric($row['percentage'] ?? null) ? '%' : '' ?></td>
+            <td>[Belum diisi]</td>
+            <td>[Belum diisi]</td>
+            <td>[Belum diisi]</td>
+        </tr>
+    <?php endforeach; ?>
+    <?php if ($stats['traffic'] === []): ?><tr><td colspan="7">[Belum diisi]</td></tr><?php endif; ?>
+    <?php foreach (['Paid Search', 'Paid Social', 'Email Marketing', 'Lainnya / Unassigned'] as $source): ?>
+        <tr><td><?= esc($source) ?></td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
     <?php endforeach; ?>
 </table>
 
-<h3>B. Halaman dan Dokumen Terpopuler</h3>
+<h3>2.2 Demografi &amp; Perangkat Pengguna</h3>
+<ul>
+    <li><strong>Lokasi Geografis Teratas:</strong> <?= esc($text($stats['regions'])) ?></li>
+    <li><strong>Distribusi Perangkat:</strong> <?= esc($text($stats['devices'])) ?></li>
+    <li><strong>Browser &amp; Sistem Operasi Dominan:</strong> <?= esc($text($stats['browsers'])) ?>; sistem operasi: <strong>[Belum diisi]</strong></li>
+    <li><strong>Pengguna Baru vs. Pengunjung Kembali:</strong> <?= esc($number($stats['current']['new_users'])) ?> baru vs. <?= esc($number($stats['current']['returning_users'])) ?> kembali.</li>
+</ul>
+
+<h3>2.3 Halaman Populer &amp; Alur Pengguna (Top Pages &amp; User Journey)</h3>
 <table>
-    <tr><th class="n">No</th><th>Judul</th><th>URL</th><th class="n">Tayangan/Unduhan</th><th>Kategori</th></tr>
+    <tr><th class="n">No</th><th>URL / Judul Halaman</th><th class="n">Pageviews</th><th>Avg. Time</th><th>Bounce / Exit Rate</th></tr>
     <?php $no = 0; foreach ($stats['top_pages'] as $row): ?>
-        <tr><td class="n"><?= ++$no ?></td><td><?= esc($text($row['title'] ?? '')) ?></td><td><?= esc($text($row['url'] ?? '')) ?></td><td class="n"><?= esc($number($row['views'] ?? '')) ?></td><td><?= esc($text($row['category'] ?? '')) ?></td></tr>
+        <tr><td class="n"><?= ++$no ?></td><td><?= esc($text($row['title'])) ?><br><span class="muted"><?= esc($text($row['url'])) ?></span></td><td class="n"><?= esc($number($row['views'])) ?></td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
     <?php endforeach; ?>
     <?php if ($stats['top_pages'] === []): ?><tr><td colspan="5">[Belum diisi]</td></tr><?php endif; ?>
 </table>
+<p><strong>Halaman Exit Rate / Drop-off Tertinggi:</strong> [Belum diisi]</p>
+<p><strong>Alur Navigasi &amp; Event Penting:</strong> [Belum diisi]</p>
 
-<h3>C. Sumber Trafik</h3>
+<h2>3. SEO &amp; Visibilitas Mesin Pencari <span class="muted">(Search Engine Optimization)</span></h2>
+<h3>3.1 Performa di Mesin Pencari (Google Search Console)</h3>
 <table>
-    <tr><th>Sumber</th><th class="n">Jumlah Sesi</th><th class="n">Persentase</th></tr>
-    <?php foreach ($stats['traffic'] as $row): ?>
-        <tr><td><?= esc($text($row['source'] ?? '')) ?></td><td class="n"><?= esc($number($row['sessions'] ?? '')) ?></td><td class="n"><?= esc($number($row['percentage'] ?? '')) ?><?= is_numeric($row['percentage'] ?? null) ? '%' : '' ?></td></tr>
-    <?php endforeach; ?>
-    <?php if ($stats['traffic'] === []): ?><tr><td colspan="3">[Belum diisi]</td></tr><?php endif; ?>
+    <tr><th>Metrik</th><th>Nilai</th></tr>
+    <tr><td>Total Clicks</td><td>[Belum diisi]</td></tr>
+    <tr><td>Total Impressions</td><td>[Belum diisi]</td></tr>
+    <tr><td>Rata-rata CTR</td><td>[Belum diisi]</td></tr>
+    <tr><td>Rata-rata Posisi</td><td>[Belum diisi]</td></tr>
 </table>
 
-<h3>D. Perangkat, Peramban, dan Wilayah</h3>
+<h3>3.2 Kata Kunci Utama (Top Keywords)</h3>
 <table>
-    <tr><th>Aspek</th><th>Ringkasan</th></tr>
-    <tr><td>Perangkat</td><td><?= esc($text($stats['devices'])) ?></td></tr>
-    <tr><td>Peramban utama</td><td><?= esc($text($stats['browsers'])) ?></td></tr>
-    <tr><td>Wilayah teratas</td><td><?= esc($text($stats['regions'])) ?></td></tr>
+    <tr><th>Kata Kunci</th><th class="n">Clicks</th><th class="n">Impressions</th><th class="n">CTR</th><th class="n">Posisi Rata-rata</th><th class="n">Perubahan Posisi</th></tr>
+    <?php for ($i = 1; $i <= 4; $i++): ?>
+        <tr><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <?php endfor; ?>
 </table>
 
-<h3>E. Layanan Publik dan Interaksi</h3>
+<h3>3.3 Status Indeksasi &amp; Kesehatan SEO Teknis</h3>
+<ul>
+    <li><strong>Halaman Terindeks:</strong> [Belum diisi]</li>
+    <li><strong>Halaman Tidak Terindeks / Dikecualikan:</strong> [Belum diisi]</li>
+    <li><strong>Status Sitemap.xml &amp; Robots.txt:</strong> [Belum diisi]</li>
+    <li><strong>Broken links / Redirect chains:</strong> [Belum diisi]</li>
+    <li><strong>Title tag &amp; Meta Description:</strong> [Belum diisi]</li>
+    <li><strong>Structured Data / Schema Markup:</strong> [Belum diisi]</li>
+    <li><strong>Profil Backlink:</strong> [Belum diisi]</li>
+</ul>
+
+<h2>4. Performa Teknis &amp; Kecepatan Website <span class="muted">(Technical &amp; Speed Audit)</span></h2>
+<h3>4.1 Core Web Vitals</h3>
 <table>
-    <tr><th>Indikator</th><th>Nilai/status</th></tr>
-    <tr><td>Klik layanan</td><td><?= esc($number($stats['service_clicks'])) ?></td></tr>
-    <tr><td>Unduhan dokumen</td><td><?= esc($number($stats['document_downloads'])) ?></td></tr>
-    <tr><td>Permohonan PPID</td><td><?= esc($text($stats['ppid_requests'])) ?></td></tr>
-    <tr><td>Pengaduan</td><td><?= esc($text($stats['complaints'])) ?></td></tr>
+    <tr><th>Metrik</th><th>Mobile</th><th>Desktop</th><th>Batas Aman</th><th>Status</th></tr>
+    <tr><td>LCP (Largest Contentful Paint)</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>&le; 2,5 s</td><td>[Belum diisi]</td></tr>
+    <tr><td>INP (Interaction to Next Paint)</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>&le; 200 ms</td><td>[Belum diisi]</td></tr>
+    <tr><td>CLS (Cumulative Layout Shift)</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>&le; 0,1</td><td>[Belum diisi]</td></tr>
+    <tr><td>TTFB (Time to First Byte)</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>&le; 800 ms</td><td>[Belum diisi]</td></tr>
 </table>
 
-<h3>F. Analisis Tren</h3>
-<p>Perbandingan dihitung secara otomatis dari nilai periode ini dan periode pembanding. Selisih merupakan nilai periode ini dikurangi periode pembanding. Persentase perubahan dihitung terhadap nilai periode pembanding; apabila nilai pembanding nol atau belum tersedia, persentase perubahan ditandai <strong>[Belum diisi]</strong>.</p>
-
-<h2>BAB III CHECKLIST KEPATUHAN REGULASI DAN REKAP KONTEN</h2>
-<h3>A. Checklist Kepatuhan</h3>
-<table>
-    <tr><th>No</th><th>Persyaratan</th><th>Status/Bukti</th></tr>
-    <tr><td>1</td><td>Domain resmi dan penataan subdomain sesuai PM Komdigi No. 5 Tahun 2025</td><td><?= esc($text($compliance['domain_status'])) ?><br>Bukti: <?= esc($text($compliance['domain_evidence'])) ?></td></tr>
-    <tr><td>2</td><td>Pendaftaran PSE Lingkup Publik sesuai PM Komdigi No. 5 Tahun 2025</td><td><?= esc($text($compliance['pse_status'])) ?><br>Nomor tanda daftar: <?= esc($text($compliance['pse_number'])) ?></td></tr>
-    <tr><td>3</td><td>Ketersediaan informasi wajib berkala</td><td><?= esc($text($compliance['periodic_info'])) ?></td></tr>
-    <tr><td>4</td><td>Ketersediaan informasi serta-merta</td><td><?= esc($text($compliance['immediate_info'])) ?></td></tr>
-    <tr><td>5</td><td>Ketersediaan informasi setiap saat</td><td><?= esc($text($compliance['available_info'])) ?></td></tr>
-    <tr><td>6</td><td>Tautan PPID</td><td><?= esc($text($compliance['ppid_url'])) ?></td></tr>
-</table>
-
-<h3>B. Rekap Konten pada Periode Laporan</h3>
-<table>
-    <tr><th>Jenis Konten</th><th class="n">Baru</th><th class="n">Diperbarui</th><th>Keterangan</th></tr>
-    <tr><td>Berita/pengumuman</td><td class="n"><?= $n($s['posts_new']) ?></td><td class="n"><?= $n($s['posts_updated']) ?></td><td>Data berasal dari CMS pada periode laporan.</td></tr>
-    <tr><td>Halaman statis</td><td class="n"><?= $n($s['pages_new']) ?></td><td class="n"><?= $n($s['pages_updated']) ?></td><td>Data berasal dari CMS pada periode laporan.</td></tr>
-    <tr><td>Dokumen publik/berkas media</td><td class="n"><?= $n($s['media_new']) ?></td><td class="n">[Belum diisi]</td><td>Riwayat pembaruan dokumen belum tersedia pada skema CMS saat ini.</td></tr>
-</table>
-
-<h2>BAB IV PEMELIHARAAN TEKNIS DAN KEAMANAN</h2>
+<h3>4.2 Infrastruktur, Uptime, &amp; Bug</h3>
 <table>
     <tr><th>Aspek</th><th>Rincian</th></tr>
-    <tr><td>Uptime</td><td><?= esc($text($technical['uptime'])) ?>%</td></tr>
-    <tr><td>Total downtime</td><td><?= esc($text($technical['downtime'])) ?></td></tr>
-    <tr><td>Jadwal backup</td><td><?= esc($text($technical['backup_schedule'])) ?></td></tr>
-    <tr><td>Lokasi penyimpanan backup</td><td><?= esc($text($technical['backup_location'])) ?></td></tr>
-    <tr><td>Hasil uji pemulihan backup</td><td><?= esc($text($technical['backup_test'])) ?></td></tr>
-    <tr><td>Versi CMS/aplikasi</td><td><?= esc($text($technical['cms_version'])) ?></td></tr>
-    <tr><td>Versi PHP</td><td><?= esc($text($technical['php_version'])) ?></td></tr>
-    <tr><td>Versi database</td><td><?= esc($text($technical['database_version'])) ?></td></tr>
-    <tr><td>Masa berlaku SSL/HTTPS</td><td><?= esc($d($technical['ssl_expiry'])) ?></td></tr>
-    <tr><td>Evaluasi hak akses admin</td><td><?= esc($text($technical['access_review'])) ?></td></tr>
-    <tr><td>Jumlah insiden keamanan</td><td><?= esc($text($technical['security_incidents'])) ?></td></tr>
+    <tr><td>Uptime Server</td><td><?= esc($text($technical['uptime'])) ?>%; total downtime <?= esc($text($technical['downtime'])) ?>.</td></tr>
+    <tr><td>Penggunaan Sumber Daya Hosting / Server</td><td>CPU: [Belum diisi] | RAM: [Belum diisi] | Storage: [Belum diisi] | Bandwidth: [Belum diisi]</td></tr>
+    <tr><td>Error Log &amp; Bug Kritis</td><td>[Belum diisi]</td></tr>
+    <tr><td>Error Log &amp; Bug Menengah/Minor</td><td>[Belum diisi]</td></tr>
 </table>
 
-<h2>BAB V KENDALA, TINDAK LANJUT, DAN PENUTUP</h2>
-<h3>A. Kendala dan Tindak Lanjut</h3>
+<h2>5. Keamanan, Privasi, &amp; Kepatuhan <span class="muted">(Security &amp; Compliance)</span></h2>
 <table>
-    <tr><th>No</th><th>Kendala</th><th>Akar Masalah</th><th>Rencana Perbaikan</th><th>Penanggung Jawab</th><th>Target Selesai</th></tr>
-    <?php $no = 0; foreach ($technical['issues'] as $row): ?>
-        <tr>
-            <td><?= ++$no ?></td>
-            <td><?= esc($text($row['issue'] ?? '')) ?></td>
-            <td><?= esc($text($row['root_cause'] ?? '')) ?></td>
-            <td><?= esc($text($row['action'] ?? '')) ?></td>
-            <td><?= esc($text($row['owner'] ?? '')) ?></td>
-            <td><?= esc($d($row['target'] ?? '')) ?></td>
-        </tr>
-    <?php endforeach; ?>
-    <?php if ($technical['issues'] === []): ?><tr><td colspan="6">[Belum diisi]</td></tr><?php endif; ?>
+    <tr><th>Aspek</th><th>Rincian</th></tr>
+    <tr><td>Sertifikat SSL / HTTPS</td><td><?= esc($d($technical['ssl_expiry'])) ?></td></tr>
+    <tr><td>Pemindaian Malware &amp; Blacklist</td><td>[Belum diisi]</td></tr>
+    <tr><td>Pembaruan Sistem</td><td>CMS/aplikasi <?= esc($text($technical['cms_version'])) ?>; PHP <?= esc($text($technical['php_version'])) ?>; database <?= esc($text($technical['database_version'])) ?>. Evaluasi pembaruan: [Belum diisi]</td></tr>
+    <tr><td>Backup Data</td><td>Jadwal <?= esc($text($technical['backup_schedule'])) ?>; lokasi <?= esc($text($technical['backup_location'])) ?>; uji pemulihan <?= esc($text($technical['backup_test'])) ?>.</td></tr>
+    <tr><td>Hak Akses Administrator</td><td><?= esc($text($technical['access_review'])) ?></td></tr>
+    <tr><td>Insiden Keamanan</td><td><?= esc($text($technical['security_incidents'])) ?></td></tr>
+    <tr><td>Kepatuhan Privasi &amp; Cookie Consent</td><td>[Belum diisi]</td></tr>
 </table>
 
-<h3>B. Penutup</h3>
-<p>Laporan ini merupakan bahan evaluasi pengelolaan website dan keterbukaan informasi publik pada periode yang tercantum. Tindak lanjut wajib dilakukan sesuai rencana perbaikan, penanggung jawab, dan target penyelesaian yang telah ditetapkan. Data yang belum tersedia harus dilengkapi sebelum laporan digunakan sebagai bukti kepatuhan.</p>
+<h2>6. Performa Bisnis, Konten, &amp; Konversi <span class="muted">(Business &amp; Conversion)</span></h2>
+<h3>6.1 Funnel Konversi</h3>
+<table>
+    <tr><th>Tahap</th><th>Jumlah Pengguna</th><th>Persentase dari Tahap Sebelumnya</th></tr>
+    <tr><td>Kunjungan ke Halaman Target / Produk</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <tr><td>Interaksi Awal (Klik CTA / Buka Form)</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <tr><td>Proses Lanjutan (Pengisian Data)</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <tr><td>Konversi Selesai (Submit Lead / Registrasi)</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+</table>
 
-<h3>C. Lembar Pengesahan</h3>
+<h3>6.2 Performa Konten &amp; Produk/Layanan Unggulan</h3>
+<table>
+    <tr><th>Jenis Konten</th><th class="n">Baru</th><th class="n">Diperbarui</th><th>Keterangan</th></tr>
+    <tr><td>Berita / Pengumuman</td><td class="n"><?= $n($s['posts_new']) ?></td><td class="n"><?= $n($s['posts_updated']) ?></td><td>Data dari CMS.</td></tr>
+    <tr><td>Halaman Statis</td><td class="n"><?= $n($s['pages_new']) ?></td><td class="n"><?= $n($s['pages_updated']) ?></td><td>Data dari CMS.</td></tr>
+    <tr><td>Dokumen Publik / Berkas Media</td><td class="n"><?= $n($s['media_new']) ?></td><td class="n">[Belum diisi]</td><td>Riwayat pembaruan dokumen belum tersedia.</td></tr>
+</table>
+<p><strong>Produk / Layanan / Artikel Terbaik:</strong> [Belum diisi]</p>
+<p><strong>Catatan Kampanye / Promosi:</strong> [Belum diisi]</p>
+
+<h2>7. Kesimpulan &amp; Rencana Tindak Lanjut <span class="muted">(Action Plan)</span></h2>
+<p>Laporan ini menyajikan hasil pengamatan atas kinerja website pada periode yang ditentukan. Data yang belum tersedia harus dilengkapi dari sumber resmi sebelum digunakan sebagai bukti kepatuhan atau evaluasi kinerja.</p>
+<table>
+    <tr><th>Prioritas</th><th>Item Tindakan</th><th>Detail / Langkah Perbaikan</th><th>PIC</th><th>Tenggat Waktu</th><th>Target Dampak</th></tr>
+    <?php if ($technical['issues'] !== []): ?>
+        <?php foreach ($technical['issues'] as $row): ?>
+            <tr><td>[Belum diisi]</td><td><?= esc($text($row['issue'] ?? '')) ?></td><td><?= esc($text($row['action'] ?? '')) ?></td><td><?= esc($text($row['owner'] ?? '')) ?></td><td><?= esc($d($row['target'] ?? '')) ?></td><td>[Belum diisi]</td></tr>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <tr><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td><td>[Belum diisi]</td></tr>
+    <?php endif; ?>
+</table>
+
+<h2>8. Lampiran <span class="muted">(Appendices)</span></h2>
+<ul>
+    <li>Tangkapan layar dashboard analytics &amp; Search Console: [Belum diisi]</li>
+    <li>Hasil pengujian kecepatan (PageSpeed Insights / GTmetrix): [Belum diisi]</li>
+    <li>Daftar URL bermasalah / log teknis: [Belum diisi]</li>
+    <li>Daftar lampiran yang dicatat: <?= esc($text($technical['attachments'])) ?></li>
+</ul>
+
+<h2>Lembar Pengesahan</h2>
 <table class="ttd">
     <tr>
         <td>Dibuat oleh,<br><?= esc($text($identity['preparer_position'])) ?><br><br><br><br><strong><?= esc($text($identity['preparer_name'])) ?></strong><br>NIP <?= esc($text($identity['preparer_nip'])) ?></td>
         <td>Disahkan oleh,<br><?= esc($text($identity['approver_position'])) ?><br><br><br><br><strong><?= esc($text($identity['approver_name'])) ?></strong><br>NIP <?= esc($text($identity['approver_nip'])) ?></td>
     </tr>
 </table>
-
-<h2>DAFTAR LAMPIRAN</h2>
-<p><?= esc($text($technical['attachments'])) ?></p>
