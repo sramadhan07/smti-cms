@@ -42,7 +42,7 @@ class Media extends BaseController
                 ->groupEnd();
         }
 
-        $items = $query->orderBy('media_assets.created_at', 'DESC')->paginate(24);
+        $items = $query->orderBy('media_assets.created_at', 'DESC')->paginate(32);
 
         return view('admin/media/index', [
             'title' => 'Media Library',

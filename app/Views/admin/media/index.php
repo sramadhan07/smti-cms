@@ -26,61 +26,129 @@
 <?php if (! $items): ?>
     <div class="card p-4 text-center text-muted">Belum ada file media yang cocok.</div>
 <?php else: ?>
-    <div class="row g-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small text-muted">Menampilkan <?= count($items) ?> media pada halaman ini</span>
+        <span class="small text-muted">Halaman <?= $pager->getCurrentPage() ?> dari <?= $pager->getPageCount() ?></span>
+    </div>
+    <div class="row g-2 media-library-grid">
         <?php foreach ($items as $item): ?>
-        <div class="col-12 col-md-6 col-xl-4">
-            <article class="card h-100 overflow-hidden">
-                <div class="bg-body-secondary d-flex align-items-center justify-content-center" style="height:190px">
+        <div class="col-6 col-md-3">
+            <article class="card h-100 overflow-hidden media-library-card">
+                <button type="button"
+                        class="media-library-preview border-0 p-0 bg-body-secondary"
+                        data-id="<?= (int) $item['id'] ?>"
+                        data-name="<?= esc($item['original_name']) ?>"
+                        data-type="<?= esc($item['mime_type']) ?>"
+                        data-size="<?= number_format(((int) $item['file_size']) / 1024, 0, ',', '.') ?> KB"
+                        data-date="<?= esc($item['created_at']) ?>"
+                        data-url="<?= esc(base_url('uploads/media/' . rawurlencode($item['file_name']))) ?>"
+                        data-alt="<?= esc($item['alt_text']) ?>"
+                        data-caption="<?= esc($item['caption'] ?? '') ?>"
+                        data-update="<?= esc(base_url("admin/media/{$item['id']}/update")) ?>"
+                        data-delete="<?= esc(base_url("admin/media/{$item['id']}/delete")) ?>"
+                        data-image="<?= str_starts_with($item['mime_type'], 'image/') ? '1' : '0' ?>"
+                        aria-label="Lihat detail <?= esc($item['original_name']) ?>">
                     <?php if (str_starts_with($item['mime_type'], 'image/')): ?>
-                        <img src="<?= base_url('uploads/media/' . rawurlencode($item['file_name'])) ?>" alt="<?= esc($item['alt_text']) ?>" style="width:100%;height:100%;object-fit:contain">
+                        <img src="<?= base_url('uploads/media/' . rawurlencode($item['file_name'])) ?>" alt="<?= esc($item['alt_text']) ?>" loading="lazy">
                     <?php else: ?>
-                        <a href="<?= base_url('uploads/media/' . rawurlencode($item['file_name'])) ?>" target="_blank" rel="noopener noreferrer" class="text-center text-decoration-none">
-                            <i class="bi bi-file-earmark-pdf text-danger" style="font-size:4rem"></i>
-                            <span class="d-block small">Lihat PDF</span>
-                        </a>
+                        <span class="text-center text-danger">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            <span class="d-block small">PDF</span>
+                        </span>
                     <?php endif; ?>
-                </div>
-                <div class="card-body">
-                    <div class="fw-semibold text-truncate" title="<?= esc($item['original_name']) ?>"><?= esc($item['original_name']) ?></div>
-                    <div class="small text-muted mb-3"><?= esc(strtoupper($item['mime_type'])) ?> · <?= number_format(((int) $item['file_size']) / 1024, 0, ',', '.') ?> KB · <?= esc($item['created_at']) ?></div>
-                    <form action="<?= base_url("admin/media/{$item['id']}/update") ?>" method="post">
-                        <?= csrf_field() ?>
-                        <label class="form-label small mb-1" for="alt-<?= (int) $item['id'] ?>">Alt text</label>
-                        <input id="alt-<?= (int) $item['id'] ?>" name="alt_text" class="form-control form-control-sm mb-2" maxlength="255" value="<?= esc($item['alt_text']) ?>">
-                        <label class="form-label small mb-1" for="caption-<?= (int) $item['id'] ?>">Keterangan</label>
-                        <textarea id="caption-<?= (int) $item['id'] ?>" name="caption" class="form-control form-control-sm mb-2" rows="2" maxlength="5000"><?= esc($item['caption'] ?? '') ?></textarea>
-                        <button class="btn btn-sm btn-outline-primary" type="submit">Simpan metadata</button>
-                    </form>
-                    <div class="input-group input-group-sm mt-3">
-                        <input class="form-control media-url" readonly value="<?= esc(base_url('uploads/media/' . rawurlencode($item['file_name']))) ?>" aria-label="URL media">
-                        <button class="btn btn-outline-secondary copy-media-url" type="button">Salin URL</button>
-                    </div>
-                    <form action="<?= base_url("admin/media/{$item['id']}/delete") ?>" method="post" class="mt-2" onsubmit="return confirm('Hapus file media ini? File yang digunakan konten tidak dapat dihapus.')">
-                        <?= csrf_field() ?>
-                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus file</button>
-                    </form>
+                </button>
+                <div class="card-body p-2">
+                    <div class="fw-semibold small text-truncate" title="<?= esc($item['original_name']) ?>"><?= esc($item['original_name']) ?></div>
+                    <div class="text-muted media-library-meta"><?= esc(strtoupper($item['mime_type'])) ?> · <?= number_format(((int) $item['file_size']) / 1024, 0, ',', '.') ?> KB</div>
                 </div>
             </article>
         </div>
         <?php endforeach; ?>
     </div>
-    <div class="mt-3"><?= $pager->links() ?></div>
+    <div class="mt-4 d-flex justify-content-center"><?= $pager->links() ?></div>
 <?php endif; ?>
+
+<div class="modal fade" id="mediaDetailModal" tabindex="-1" aria-labelledby="mediaDetailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-truncate" id="mediaDetailTitle">Detail Media</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="media-detail-preview bg-body-secondary rounded-3">
+                            <img id="mediaDetailImage" class="d-none" alt="">
+                            <a id="mediaDetailDocument" class="d-none text-center text-decoration-none" target="_blank" rel="noopener noreferrer">
+                                <i class="bi bi-file-earmark-pdf text-danger"></i>
+                                <span class="d-block mt-2">Buka dokumen</span>
+                            </a>
+                        </div>
+                        <div class="small text-muted mt-2" id="mediaDetailInfo"></div>
+                    </div>
+                    <div class="col-lg-5">
+                        <form id="mediaDetailForm" method="post">
+                            <?= csrf_field() ?>
+                            <label class="form-label" for="mediaDetailAlt">Alt text</label>
+                            <input id="mediaDetailAlt" name="alt_text" class="form-control mb-3" maxlength="255">
+                            <label class="form-label" for="mediaDetailCaption">Keterangan</label>
+                            <textarea id="mediaDetailCaption" name="caption" class="form-control mb-3" rows="5" maxlength="5000"></textarea>
+                            <button class="btn btn-primary" type="submit">Simpan metadata</button>
+                        </form>
+                        <div class="input-group mt-3">
+                            <input id="mediaDetailUrl" class="form-control" readonly aria-label="URL media">
+                            <button id="copyMediaDetailUrl" class="btn btn-outline-secondary" type="button">Salin URL</button>
+                        </div>
+                        <form id="mediaDeleteForm" method="post" class="mt-3" onsubmit="return confirm('Hapus file media ini? File yang digunakan konten tidak dapat dihapus.')">
+                            <?= csrf_field() ?>
+                            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Hapus file</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
 <script>
-document.querySelectorAll('.copy-media-url').forEach(function (button) {
-    button.addEventListener('click', async function () {
-        var input = button.parentElement.querySelector('.media-url');
-        try {
-            await navigator.clipboard.writeText(input.value);
-            button.textContent = 'Tersalin';
-        } catch (error) {
-            input.select();
-            button.textContent = document.execCommand('copy') ? 'Tersalin' : 'Salin manual';
+var mediaDetailModal = new bootstrap.Modal(document.getElementById('mediaDetailModal'));
+document.querySelectorAll('.media-library-preview').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var image = document.getElementById('mediaDetailImage');
+        var documentLink = document.getElementById('mediaDetailDocument');
+        var isImage = button.dataset.image === '1';
+        document.getElementById('mediaDetailTitle').textContent = button.dataset.name;
+        document.getElementById('mediaDetailInfo').textContent = button.dataset.type.toUpperCase() + ' · ' + button.dataset.size + ' · ' + button.dataset.date;
+        document.getElementById('mediaDetailAlt').value = button.dataset.alt;
+        document.getElementById('mediaDetailCaption').value = button.dataset.caption;
+        document.getElementById('mediaDetailUrl').value = button.dataset.url;
+        document.getElementById('mediaDetailForm').action = button.dataset.update;
+        document.getElementById('mediaDeleteForm').action = button.dataset.delete;
+        image.classList.toggle('d-none', !isImage);
+        documentLink.classList.toggle('d-none', isImage);
+        if (isImage) {
+            image.src = button.dataset.url;
+            image.alt = button.dataset.alt || button.dataset.name;
+        } else {
+            documentLink.href = button.dataset.url;
         }
+        mediaDetailModal.show();
     });
+});
+
+document.getElementById('copyMediaDetailUrl').addEventListener('click', async function () {
+    var input = document.getElementById('mediaDetailUrl');
+    var button = this;
+    try {
+        await navigator.clipboard.writeText(input.value);
+        button.textContent = 'Tersalin';
+    } catch (error) {
+        input.select();
+        button.textContent = document.execCommand('copy') ? 'Tersalin' : 'Salin manual';
+    }
 });
 </script>
 <?= $this->endSection() ?>
