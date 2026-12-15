@@ -13,7 +13,7 @@ use App\Models\ActivityLogModel;
 class Reports extends BaseController
 {
     private const TYPES = [
-        'pengelolaan' => 'Laporan Pengelolaan Website',
+        'pengelolaan' => 'Laporan Pengelolaan dan Statistik Website',
         'kip'         => 'Laporan Keterbukaan Informasi Publik',
     ];
 
@@ -30,10 +30,10 @@ class Reports extends BaseController
 
     public function download()
     {
-        $type   = (string) $this->request->getGet('jenis');
-        $format = (string) $this->request->getGet('format');
-        $from   = (string) $this->request->getGet('dari');
-        $to     = (string) $this->request->getGet('sampai');
+        $type   = (string) $this->request->getPost('jenis');
+        $format = (string) $this->request->getPost('format');
+        $from   = (string) $this->request->getPost('dari');
+        $to     = (string) $this->request->getPost('sampai');
 
         if (! isset(self::TYPES[$type]) || ! in_array($format, ['pdf', 'word'], true)) {
             return redirect()->to(base_url('admin/laporan'))->with('error', 'Pilihan laporan tidak valid.');
@@ -45,6 +45,7 @@ class Reports extends BaseController
 
         helper('site');
         $data  = $this->collect($from, $to);
+        $data['manual'] = $this->collectManualInput();
         $title = self::TYPES[$type];
         $body  = view('admin/reports/' . $type, $data);
         $name  = 'laporan-' . $type . '-' . date('Ymd-His');
@@ -148,11 +149,21 @@ class Reports extends BaseController
                 'posts_draft'   => $this->count('posts', ['status' => 'draft', 'trashed_at' => null]),
                 'posts_trash'   => (int) $db->query('SELECT COUNT(*) c FROM posts WHERE trashed_at IS NOT NULL')->getRow()->c,
                 'posts_new'     => $this->count('posts', [], 'created_at', $range),
+                'posts_updated' => (int) $db->query(
+                    'SELECT COUNT(*) c FROM posts WHERE updated_at BETWEEN ? AND ? AND (created_at IS NULL OR updated_at > created_at)',
+                    $range
+                )->getRow()->c,
                 'pages_publish' => $this->count('pages', ['status' => 'publish', 'trashed_at' => null]),
                 'pages_draft'   => $this->count('pages', ['status' => 'draft', 'trashed_at' => null]),
+                'pages_new'     => $this->count('pages', [], 'created_at', $range),
+                'pages_updated' => (int) $db->query(
+                    'SELECT COUNT(*) c FROM pages WHERE updated_at BETWEEN ? AND ? AND (created_at IS NULL OR updated_at > created_at)',
+                    $range
+                )->getRow()->c,
                 'categories'    => $this->count('categories'),
                 'tags'          => $this->count('tags'),
                 'media'         => $this->count('media_assets'),
+                'media_new'     => $this->count('media_assets', [], 'created_at', $range),
                 'albums'        => $this->count('gallery_albums'),
                 'slides'        => $this->count('hero_slides'),
                 'menu'          => $this->count('navigation_items'),
@@ -175,6 +186,107 @@ class Reports extends BaseController
             // Daftar informasi publik (untuk KIP)
             'pubPages'   => $q("SELECT title, slug, COALESCE(published_at, created_at) tgl FROM pages WHERE status='publish' AND trashed_at IS NULL ORDER BY title"),
             'pubPosts'   => $q("SELECT title, slug, COALESCE(published_at, created_at) tgl FROM posts WHERE status='publish' AND trashed_at IS NULL ORDER BY published_at DESC LIMIT 100"),
+        ];
+    }
+
+    private function collectManualInput(): array
+    {
+        $text = static function (mixed $value): string {
+            return is_scalar($value) ? trim((string) $value) : '';
+        };
+
+        $rows = static function (mixed $value): array {
+            if (! is_array($value)) {
+                return [];
+            }
+
+            return array_values(array_filter($value, static function ($row): bool {
+                return is_array($row) && array_filter($row, static fn ($item) => is_scalar($item) && trim((string) $item) !== '') !== [];
+            }));
+        };
+
+        $identity = $this->request->getPost('identity');
+        $stats = $this->request->getPost('stats');
+        $compliance = $this->request->getPost('compliance');
+        $technical = $this->request->getPost('technical');
+
+        $identity = is_array($identity) ? $identity : [];
+        $stats = is_array($stats) ? $stats : [];
+        $compliance = is_array($compliance) ? $compliance : [];
+        $technical = is_array($technical) ? $technical : [];
+
+        $current = is_array($stats['current'] ?? null) ? $stats['current'] : [];
+        $previous = is_array($stats['previous'] ?? null) ? $stats['previous'] : [];
+
+        return [
+            'identity' => [
+                'institution' => $text($identity['institution'] ?? ''),
+                'website' => $text($identity['website'] ?? ''),
+                'comparison_period' => $text($identity['comparison_period'] ?? ''),
+                'data_source' => $text($identity['data_source'] ?? ''),
+                'preparer_name' => $text($identity['preparer_name'] ?? ''),
+                'preparer_nip' => $text($identity['preparer_nip'] ?? ''),
+                'preparer_position' => $text($identity['preparer_position'] ?? ''),
+                'approver_name' => $text($identity['approver_name'] ?? ''),
+                'approver_nip' => $text($identity['approver_nip'] ?? ''),
+                'approver_position' => $text($identity['approver_position'] ?? ''),
+            ],
+            'stats' => [
+                'current' => [
+                    'users' => $text($current['users'] ?? ''),
+                    'new_users' => $text($current['new_users'] ?? ''),
+                    'returning_users' => $text($current['returning_users'] ?? ''),
+                    'sessions' => $text($current['sessions'] ?? ''),
+                    'pageviews' => $text($current['pageviews'] ?? ''),
+                    'pages_per_session' => $text($current['pages_per_session'] ?? ''),
+                    'avg_duration' => $text($current['avg_duration'] ?? ''),
+                    'engagement_rate' => $text($current['engagement_rate'] ?? ''),
+                ],
+                'previous' => [
+                    'users' => $text($previous['users'] ?? ''),
+                    'new_users' => $text($previous['new_users'] ?? ''),
+                    'returning_users' => $text($previous['returning_users'] ?? ''),
+                    'sessions' => $text($previous['sessions'] ?? ''),
+                    'pageviews' => $text($previous['pageviews'] ?? ''),
+                    'pages_per_session' => $text($previous['pages_per_session'] ?? ''),
+                    'avg_duration' => $text($previous['avg_duration'] ?? ''),
+                    'engagement_rate' => $text($previous['engagement_rate'] ?? ''),
+                ],
+                'top_pages' => $rows($stats['top_pages'] ?? null),
+                'traffic' => $rows($stats['traffic'] ?? null),
+                'devices' => $text($stats['devices'] ?? ''),
+                'browsers' => $text($stats['browsers'] ?? ''),
+                'regions' => $text($stats['regions'] ?? ''),
+                'service_clicks' => $text($stats['service_clicks'] ?? ''),
+                'document_downloads' => $text($stats['document_downloads'] ?? ''),
+                'ppid_requests' => $text($stats['ppid_requests'] ?? ''),
+                'complaints' => $text($stats['complaints'] ?? ''),
+            ],
+            'compliance' => [
+                'domain_status' => $text($compliance['domain_status'] ?? ''),
+                'domain_evidence' => $text($compliance['domain_evidence'] ?? ''),
+                'pse_status' => $text($compliance['pse_status'] ?? ''),
+                'pse_number' => $text($compliance['pse_number'] ?? ''),
+                'periodic_info' => $text($compliance['periodic_info'] ?? ''),
+                'immediate_info' => $text($compliance['immediate_info'] ?? ''),
+                'available_info' => $text($compliance['available_info'] ?? ''),
+                'ppid_url' => $text($compliance['ppid_url'] ?? ''),
+            ],
+            'technical' => [
+                'uptime' => $text($technical['uptime'] ?? ''),
+                'downtime' => $text($technical['downtime'] ?? ''),
+                'backup_schedule' => $text($technical['backup_schedule'] ?? ''),
+                'backup_location' => $text($technical['backup_location'] ?? ''),
+                'backup_test' => $text($technical['backup_test'] ?? ''),
+                'cms_version' => $text($technical['cms_version'] ?? ''),
+                'php_version' => $text($technical['php_version'] ?? ''),
+                'database_version' => $text($technical['database_version'] ?? ''),
+                'ssl_expiry' => $text($technical['ssl_expiry'] ?? ''),
+                'access_review' => $text($technical['access_review'] ?? ''),
+                'security_incidents' => $text($technical['security_incidents'] ?? ''),
+                'issues' => $rows($technical['issues'] ?? null),
+                'attachments' => $text($technical['attachments'] ?? ''),
+            ],
         ];
     }
 }

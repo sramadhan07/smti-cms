@@ -92,7 +92,7 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
 
     // Modul yang belum dibuat
     $routes->get('laporan', 'Admin\Reports::index', ['filter' => 'permission:settings.view']);
-    $routes->get('laporan/unduh', 'Admin\Reports::download', ['filter' => 'permission:settings.view']);
+    $routes->post('laporan/unduh', 'Admin\Reports::download', ['filter' => 'permission:settings.view']);
 
     $routes->get('soon/(:segment)', 'Admin\Soon::show/$1');
 
