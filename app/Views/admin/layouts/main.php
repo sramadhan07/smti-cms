@@ -42,6 +42,7 @@ $M = [
     ],
     'Tampilan & Navigasi' => [
         ['Hero Slider', 'card-image', 'admin/appearance/slides', 'appearance.view'],
+        ['Card Layanan', 'grid-3x3-gap-fill', 'admin/services', 'services.view'],
         ['Menu Navigasi', 'list-nested', 'admin/navigation', 'navigation.view'],
         ['Identitas Visual', 'palette', 'admin/appearance/identity', 'appearance.view'],
     ],

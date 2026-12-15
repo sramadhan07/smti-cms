@@ -83,6 +83,12 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
     $routes->post('navigation/(:num)/delete', 'Admin\Navigation::delete/$1', ['filter' => 'permission:navigation.delete']);
     $routes->get('appearance/identity', 'Admin\SiteIdentity::index', ['filter' => 'permission:appearance.view']);
     $routes->post('appearance/identity', 'Admin\SiteIdentity::update', ['filter' => 'permission:appearance.edit']);
+    $routes->get('services', 'Admin\SchoolServices::index', ['filter' => 'permission:services.view']);
+    $routes->get('services/create', 'Admin\SchoolServices::create', ['filter' => 'permission:services.create']);
+    $routes->post('services/store', 'Admin\SchoolServices::store', ['filter' => 'permission:services.create']);
+    $routes->get('services/(:num)/edit', 'Admin\SchoolServices::edit/$1', ['filter' => 'permission:services.edit']);
+    $routes->post('services/(:num)/update', 'Admin\SchoolServices::update/$1', ['filter' => 'permission:services.edit']);
+    $routes->post('services/(:num)/delete', 'Admin\SchoolServices::delete/$1', ['filter' => 'permission:services.delete']);
 
     // Pesan masuk dari pengunjung
     $routes->get('messages', 'Admin\Messages::index', ['filter' => 'permission:notifications.view']);

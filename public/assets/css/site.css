@@ -1752,6 +1752,71 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
   transition: border-color .35s ease, box-shadow .35s ease;
 }
 
+.svc-color-card {
+  overflow: hidden;
+  height: 190px;
+  padding: 1.1rem;
+  color: #fff;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.16), transparent 48%),
+    linear-gradient(135deg, var(--service-color), color-mix(in srgb, var(--service-color), #000 22%));
+  border: 0;
+  box-shadow: 0 16px 35px -18px color-mix(in srgb, var(--service-color), transparent 25%);
+}
+
+.svc-color-card::after {
+  content: '';
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  right: -70px;
+  bottom: -80px;
+  border: 26px solid rgba(255,255,255,.10);
+  border-radius: 50%;
+}
+
+.svc-color-card:hover,
+.svc-color-card:focus-visible {
+  border-color: transparent;
+  box-shadow: 0 22px 38px -18px color-mix(in srgb, var(--service-color), transparent 10%);
+  transform: translateY(-5px);
+}
+
+.svc-color-card .svc-bento-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.svc-color-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: .65rem;
+  border-radius: 12px;
+  background: rgba(255,255,255,.18);
+  font-size: 1.15rem;
+}
+
+.svc-color-card .svc-bento-content h3 {
+  margin-bottom: .35rem;
+  font-size: 1.08rem;
+}
+
+.svc-color-card .svc-bento-content p {
+  margin: 0;
+  color: rgba(255,255,255,.84);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.svc-color-card .svc-bento-cta {
+  margin-top: auto;
+  padding-top: .55rem;
+  color: #fff;
+}
+
 .svc-bento-card:hover,
 .svc-bento-card:focus-visible {
   border-color: var(--emerald);
@@ -1900,7 +1965,7 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
   }
 
   .svc-bento-card {
-    height: 105px;
+    height: 135px;
     padding: .5rem .45rem;
     border-radius: 12px;
   }
@@ -1920,6 +1985,13 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
     font-size: clamp(.64rem, 2.5vw, .76rem);
     line-height: 1.18;
     word-break: break-word;
+  }
+
+  .svc-color-card .svc-bento-content p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 
   /* Sembunyikan teks deskripsi panjang di HP agar card kecil tetap rapi & tidak terpotong */
@@ -3868,214 +3940,6 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
   .btn-nav-spmb, .btn-nav-spmb:before, .btn-nav-spmb .dot:after, .btn-nav-spmb .ar, .tb-fab .tb-ic, .tb-fab .tb-ic:after, .news-mini-card { animation: none !important; }
   .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
-
-
-
-/* ================= CARD LAYANAN: BENTO COMPACT 4x2 (DESKTOP & SMARTPHONE PAS 4 KOLOM) ================= */
-.svc-bento-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.1rem;
-}
-
-.svc-bento-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 155px;
-  padding: .95rem 1.05rem;
-  border-radius: 18px;
-  overflow: hidden;
-  isolation: isolate;
-  contain: strict;
-  background: var(--kmp-navy);
-  border: 1px solid rgba(0, 102, 178, 0.18);
-  box-shadow: 0 8px 20px -10px rgba(0, 51, 102, 0.18);
-  transition: border-color .35s ease, box-shadow .35s ease;
-}
-
-.svc-bento-card:hover,
-.svc-bento-card:focus-visible {
-  border-color: var(--emerald);
-  box-shadow: 0 14px 30px -10px rgba(0, 155, 77, 0.35), 0 0 0 2px rgba(16, 185, 129, 0.25);
-  outline: none;
-}
-
-.svc-bento-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-size: cover;
-  background-position: center;
-  transform: scale(1);
-  will-change: transform;
-  transition: transform .65s cubic-bezier(.22, 1, .36, 1);
-}
-
-.svc-bento-card:hover .svc-bento-bg,
-.svc-bento-card:focus-visible .svc-bento-bg {
-  transform: scale(1.14);
-}
-
-.svc-bento-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(0, 35, 72, 0.22) 0%, rgba(0, 42, 84, 0.88) 100%);
-  transition: background .4s ease;
-}
-
-.svc-bento-card:hover .svc-bento-shade,
-.svc-bento-card:focus-visible .svc-bento-shade {
-  background: linear-gradient(145deg, rgba(0, 51, 102, 0.88) 0%, rgba(0, 102, 178, 0.90) 55%, rgba(0, 155, 77, 0.88) 100%);
-}
-
-.svc-bento-glare {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -85%;
-  width: 55%;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
-  transform: skewX(-22deg);
-}
-
-.svc-bento-card:hover .svc-bento-glare {
-  left: 145%;
-  transition: left .75s cubic-bezier(.22, 1, .36, 1);
-}
-
-.svc-bento-top {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.svc-bento-num {
-  padding: .2rem .55rem;
-  border-radius: 99px;
-  font-size: .68rem;
-  font-weight: 800;
-  letter-spacing: .06em;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(6px);
-}
-
-.svc-bento-arrow {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: .78rem;
-  font-weight: 800;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  transition: transform .35s cubic-bezier(.22, 1, .36, 1), background .3s ease, color .3s ease;
-}
-
-.svc-bento-card:hover .svc-bento-arrow,
-.svc-bento-card:focus-visible .svc-bento-arrow {
-  background: #ffffff;
-  color: var(--kmp-navy);
-  transform: rotate(45deg);
-}
-
-.svc-bento-content {
-  position: relative;
-  z-index: 3;
-}
-
-.svc-bento-content h3 {
-  font-size: .98rem;
-  font-weight: 800;
-  color: #ffffff;
-  line-height: 1.25;
-  margin: 0;
-}
-
-.svc-bento-reveal {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows .38s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
-}
-
-.svc-bento-reveal > * {
-  overflow: hidden;
-}
-
-.svc-bento-card:hover .svc-bento-reveal,
-.svc-bento-card:focus-visible .svc-bento-reveal {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.svc-bento-reveal p {
-  font-size: .76rem;
-  line-height: 1.38;
-  color: rgba(255, 255, 255, 0.9);
-  margin-top: .35rem;
-}
-
-.svc-bento-cta {
-  display: inline-block;
-  margin-top: .4rem;
-  font-size: .74rem;
-  font-weight: 800;
-  color: #6ee7b7;
-  letter-spacing: .02em;
-}
-
-/* ================= RESPONSIF SMARTPHONE: TETAP 4 CARD PER BARIS PAS ================= */
-@media (max-width: 820px) {
-  .svc-bento-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .45rem;
-  }
-
-  .svc-bento-card {
-    height: 105px;
-    padding: .5rem .45rem;
-    border-radius: 12px;
-  }
-
-  .svc-bento-num {
-    padding: .12rem .35rem;
-    font-size: .52rem;
-  }
-
-  .svc-bento-arrow {
-    width: 18px;
-    height: 18px;
-    font-size: .58rem;
-  }
-
-  .svc-bento-content h3 {
-    font-size: clamp(.64rem, 2.5vw, .76rem);
-    line-height: 1.18;
-    word-break: break-word;
-  }
-
-  /* Sembunyikan teks deskripsi panjang di HP agar card kecil tetap rapi & tidak terpotong */
-  .svc-bento-reveal p {
-    display: none;
-  }
-
-  .svc-bento-cta {
-    margin-top: .2rem;
-    font-size: .56rem;
-  }
-}
-
 .staff-directory {
   width: min(1120px, calc(100% - 40px));
   margin: 0 auto;

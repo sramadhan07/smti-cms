@@ -18,6 +18,7 @@ class Home extends BaseController
         $newsTotal = 0;
         $perPage = 6;
         $sliders = null;
+        $services = [];
 
         try {
             $db = db_connect();
@@ -56,6 +57,15 @@ class Home extends BaseController
 
         try {
             $db = db_connect();
+            if ($db->tableExists('school_services')) {
+                $services = $db->table('school_services')
+                    ->where('status', 'publish')
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->limit(8)
+                    ->get()
+                    ->getResultArray();
+            }
 
             // Keep the public homepage available even before the content migrations
             // have been run on a fresh installation.
@@ -174,6 +184,7 @@ class Home extends BaseController
             'newsTotal' => $newsTotal,
             'perPage' => $perPage,
             'sliders' => $sliders,
+            'services' => $services,
         ]);
     }
 }

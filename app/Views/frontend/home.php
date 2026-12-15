@@ -140,41 +140,30 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
   <span class="tag rv">Layanan Sekolah</span>
   <h2 class="rv">Layanan<span class="brand-grad">SMK SMTI Banda Aceh</span>.</h2>
 
-  <div class="svc-bento-grid">
-    <?php foreach ([
-      ['01', 'Pelayanan Publik', 'Legalisir dokumen, SKL & info publik.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=600&q=80'],
-      ['02', 'Informasi PPID', 'Permohonan & tracking dokumen resmi.', 'https://ppid.smksmtiaceh.sch.id/tracking.php', 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=600&q=80'],
-      ['03', 'Penerimaan Siswa', 'Alur pendaftaran & syarat SPMB.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=80'],
-      ['04', 'Sertifikasi LSP-P1', 'Uji kompetensi berstandar BNSP.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80'],
-      ['05', 'Praktik Industri', 'Standar & fasilitasi PKL industri.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80'],
-      ['06', 'Perpustakaan', 'Koleksi buku & keanggotaan pustaka.', 'https://smksmtiaceh.sch.id/standar-pelayanan/', 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=600&q=80'],
-      ['07', 'SPP & Administrasi', 'Tagihan SPP & layanan tata usaha.', 'https://sigma.smksmtiaceh.sch.id/', 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=600&q=80'],
-      ['08', 'Pelaporan & UKS', 'WBS, SP4N Lapor! & layanan UKS.', 'https://smksmtiaceh.sch.id/layanan-pelaporan/', 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80']
-    ] as $idx => $s): ?>
-    <a href="<?= esc($s[3]) ?>"
-       class="svc-bento-card rv"
-       style="--d:<?= number_format(($idx % 4) * 0.06, 2) ?>s"
-       target="_blank"
-       rel="noopener noreferrer">
-      <div class="svc-bento-bg" style="background-image:url('<?= esc($s[4]) ?>')"></div>
-      <div class="svc-bento-shade"></div>
-      <div class="svc-bento-glare" aria-hidden="true"></div>
-
-      <div class="svc-bento-top">
-        <span class="svc-bento-num">#<?= esc($s[0]) ?></span>
-        <span class="svc-bento-arrow" aria-hidden="true">&nearr;</span>
-      </div>
-
-      <div class="svc-bento-content">
-        <h3><?= esc($s[1]) ?></h3>
-        <div class="svc-bento-reveal">
-          <p><?= esc($s[2]) ?></p>
+  <?php if ($services !== []): ?>
+    <div class="svc-bento-grid">
+      <?php foreach ($services as $idx => $service): ?>
+      <a href="<?= esc($service['url']) ?>"
+         class="svc-bento-card svc-color-card rv"
+         style="--d:<?= number_format(($idx % 4) * 0.06, 2) ?>s;--service-color:<?= esc($service['color']) ?>"
+         target="_blank"
+         rel="noopener noreferrer">
+        <div class="svc-bento-top">
+          <span class="svc-bento-num">#<?= str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT) ?></span>
+          <span class="svc-bento-arrow" aria-hidden="true">&nearr;</span>
+        </div>
+        <div class="svc-bento-content">
+          <span class="svc-color-icon"><i class="bi <?= esc($service['icon']) ?>"></i></span>
+          <h3><?= esc($service['title']) ?></h3>
+          <p><?= esc($service['description']) ?></p>
           <span class="svc-bento-cta">Akses Layanan &rarr;</span>
         </div>
-      </div>
-    </a>
-    <?php endforeach; ?>
-  </div>
+      </a>
+      <?php endforeach; ?>
+    </div>
+  <?php else: ?>
+    <p class="text-muted">Belum ada layanan yang dipublikasikan.</p>
+  <?php endif; ?>
 </section>
 
 
