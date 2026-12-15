@@ -5,52 +5,35 @@ namespace App\Controllers\Admin;
 use App\Controllers\BaseController;
 use App\Models\ActivityLogModel;
 
-/**
- * Laporan website (Word & PDF):
- *  - pengelolaan : laporan pengelolaan website lengkap
- *  - kip         : laporan Keterbukaan Informasi Publik (UU No. 14 Tahun 2008)
- */
 class Reports extends BaseController
 {
-    private const TYPES = [
-        'pengelolaan' => 'Laporan Komprehensif Website',
-        'kip'         => 'Laporan Keterbukaan Informasi Publik',
-    ];
-
-    public function index()
-    {
-        return view('admin/reports/index', [
-            'title' => 'Laporan Website',
-            'types' => self::TYPES,
-            'pdf'   => class_exists(\Dompdf\Dompdf::class),
-            'from'  => date('Y-m-01'),
-            'to'    => date('Y-m-d'),
-        ]);
-    }
-
     public function download()
     {
-        $type   = (string) $this->request->getPost('jenis');
         $format = (string) $this->request->getPost('format');
         $from   = (string) $this->request->getPost('dari');
         $to     = (string) $this->request->getPost('sampai');
 
-        if (! isset(self::TYPES[$type]) || ! in_array($format, ['pdf', 'word'], true)) {
-            return redirect()->to(base_url('admin/laporan'))->with('error', 'Pilihan laporan tidak valid.');
+        if (! in_array($format, ['pdf', 'word'], true)) {
+            return redirect()->to(base_url('admin'))->with('error', 'Format laporan tidak valid.');
         }
         $re = '/^\d{4}-\d{2}-\d{2}$/';
         if (! preg_match($re, $from) || ! preg_match($re, $to) || $from > $to) {
-            return redirect()->to(base_url('admin/laporan'))->with('error', 'Periode tanggal tidak valid.');
+            return redirect()->to(base_url('admin'))->with('error', 'Periode tanggal tidak valid.');
         }
 
         helper('site');
         $data  = $this->collect($from, $to);
         $data['manual'] = $this->collectManualInput();
+        $data['manual']['identity']['institution'] = $data['manual']['identity']['institution']
+            ?: trim($data['identity']['school_name'] . ' ' . $data['identity']['location_name']);
+        $data['manual']['identity']['website'] = $data['manual']['identity']['website'] ?: base_url();
+        $data['manual']['identity']['preparer_name'] = $data['manual']['identity']['preparer_name']
+            ?: (string) (session('userName') ?? session('username') ?? '');
         $data['manual']['stats'] = $this->collectWebsiteAnalytics($from, $to);
         $data['manual']['identity']['comparison_period'] = $this->comparisonPeriod($from, $to);
-        $title = self::TYPES[$type];
-        $body  = view('admin/reports/' . $type, $data);
-        $name  = 'laporan-' . $type . '-' . date('Ymd-His');
+        $title = 'Laporan Komprehensif Website';
+        $body  = view('admin/reports/pengelolaan', $data);
+        $name  = 'laporan-komprehensif-website-' . date('Ymd-His');
 
         (new ActivityLogModel())->record((int) session('userId'), 'report_generated', 'reports', "Membuat $title ($format) periode $from s/d $to");
 
@@ -74,11 +57,11 @@ class Reports extends BaseController
 
             return $this->response
                 ->setHeader('Content-Type', 'application/pdf')
-                ->setHeader('Content-Disposition', 'attachment; filename="' . $name . '.pdf"')
+                ->setHeader('Content-Disposition', 'inline; filename="' . $name . '.pdf"')
                 ->setBody($pdf->output());
         }
 
-        // Cadangan bila Dompdf belum terpasang: halaman cetak (Simpan sebagai PDF di browser)
+        // Cadangan bila Dompdf belum terpasang: halaman cetak (Simpan sebagai PDF di browser).
         return $this->response->setBody(
             str_replace('</body>', '<script>window.onload=function(){window.print()}</script></body>', $this->wrap($title, $body, false))
         );
@@ -185,9 +168,6 @@ class Reports extends BaseController
             'byUser'     => $q('SELECT COALESCE(u.name,\'Sistem\') name, COUNT(*) total FROM activity_logs l LEFT JOIN users u ON u.id = l.user_id WHERE l.created_at BETWEEN ? AND ? GROUP BY name ORDER BY total DESC LIMIT 10', $range),
             'logs'       => $q('SELECT l.created_at, l.action, l.module, l.description, u.name FROM activity_logs l LEFT JOIN users u ON u.id = l.user_id WHERE l.created_at BETWEEN ? AND ? ORDER BY l.id DESC LIMIT 40', $range),
             'newPosts'   => $q('SELECT title, status, created_at FROM posts WHERE trashed_at IS NULL AND created_at BETWEEN ? AND ? ORDER BY created_at DESC LIMIT 50', $range),
-            // Daftar informasi publik (untuk KIP)
-            'pubPages'   => $q("SELECT title, slug, COALESCE(published_at, created_at) tgl FROM pages WHERE status='publish' AND trashed_at IS NULL ORDER BY title"),
-            'pubPosts'   => $q("SELECT title, slug, COALESCE(published_at, created_at) tgl FROM posts WHERE status='publish' AND trashed_at IS NULL ORDER BY published_at DESC LIMIT 100"),
         ];
     }
 

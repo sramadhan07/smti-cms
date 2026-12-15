@@ -90,9 +90,8 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
     $routes->post('messages/(:num)/status', 'Admin\Messages::setStatus/$1', ['filter' => 'permission:notifications.edit']);
     $routes->post('messages/(:num)/delete', 'Admin\Messages::delete/$1', ['filter' => 'permission:notifications.delete']);
 
-    // Modul yang belum dibuat
-    $routes->get('laporan', 'Admin\Reports::index', ['filter' => 'permission:settings.view']);
-    $routes->post('laporan/unduh', 'Admin\Reports::download', ['filter' => 'permission:settings.view']);
+    // Laporan komprehensif website
+    $routes->post('laporan/cetak', 'Admin\Reports::download', ['filter' => 'permission:settings.view']);
 
     $routes->get('soon/(:segment)', 'Admin\Soon::show/$1');
 

@@ -55,6 +55,10 @@ class Dashboard extends BaseController
             'chart'  => ['labels' => $labels, 'cur' => $cur, 'prev' => $prev, 'total' => array_sum($cur), 'prevTotal' => array_sum($prev),
                          'status' => $status, 'mods' => $mods],
             'recent' => $recent,
+            'reportPeriod' => [
+                'from' => date('Y-m-01'),
+                'to' => date('Y-m-d'),
+            ],
         ]);
     }
 }

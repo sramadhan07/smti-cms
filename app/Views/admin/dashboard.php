@@ -22,6 +22,39 @@
     <?php endforeach; ?>
 </div>
 
+<?php if (can('settings.view')): ?>
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body d-flex flex-column flex-lg-row align-items-lg-center gap-3">
+        <div class="d-flex align-items-center gap-3 flex-grow-1">
+            <span class="rounded-3 bg-primary-subtle text-primary p-3"><i class="bi bi-file-earmark-bar-graph fs-3"></i></span>
+            <div>
+                <h5 class="mb-1">Laporan Komprehensif Website</h5>
+                <p class="text-muted small mb-0">Buat laporan lengkap berdasarkan data CMS dan statistik website, lalu cetak ke Microsoft Word atau PDF.</p>
+            </div>
+        </div>
+        <form method="post" action="<?= base_url('admin/laporan/cetak') ?>" class="d-flex flex-column flex-sm-row align-items-sm-end gap-2">
+            <?= csrf_field() ?>
+            <div>
+                <label class="form-label small mb-1" for="reportFrom">Dari</label>
+                <input class="form-control" id="reportFrom" type="date" name="dari" value="<?= esc($reportPeriod['from']) ?>" required>
+            </div>
+            <div>
+                <label class="form-label small mb-1" for="reportTo">Sampai</label>
+                <input class="form-control" id="reportTo" type="date" name="sampai" value="<?= esc($reportPeriod['to']) ?>" required>
+            </div>
+            <div>
+                <label class="form-label small mb-1" for="reportFormat">Format</label>
+                <select class="form-select" id="reportFormat" name="format" required>
+                    <option value="pdf">PDF</option>
+                    <option value="word">Microsoft Word (.doc)</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-printer"></i> Cetak Laporan</button>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="row g-3 mb-4">
     <div class="col-xl-6">
         <h5 class="sec mb-3">Laporan Aktivitas</h5>
