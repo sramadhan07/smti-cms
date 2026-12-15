@@ -351,6 +351,11 @@ class News extends BaseController
 
         return view('frontend/news_show', [
             'title' => $post['title'], 'desc' => mb_strimwidth(trim(preg_replace('/\s+/', ' ', $post['excerpt'] ?: strip_tags((string) $post['content']))), 0, 160, '…'),
+            'seoTitle' => $post['seo_title'] ?? null,
+            'seoDescription' => $post['seo_description'] ?? null,
+            'seoKeywords' => $post['seo_keywords'] ?? null,
+            'canonicalUrl' => $post['canonical_url'] ?? null,
+            'robotsIndex' => (int) ($post['robots_index'] ?? 1) === 1 ? null : 'noindex,follow',
             'post' => $post, 'tags' => $tags, 'related' => $related, 'mins' => max(1, (int) ceil(str_word_count(strip_tags((string) $post['content'])) / 200)),
         ]);
     }

@@ -61,6 +61,22 @@ $selectedTagIds = is_array($selectedTagIds) ? array_map('intval', $selectedTagId
                 <div id="gp-u" style="color:#188038;font-size:.85rem"></div>
                 <div id="gp-d" class="text-muted small"></div>
             </div>
+
+            <div class="card p-4 mt-3">
+                <h6 class="fw-bold mb-3">Pengaturan SEO</h6>
+                <label for="seoTitle" class="form-label small">Judul SEO <span class="text-muted">(maks. 70 karakter)</span></label>
+                <input id="seoTitle" name="seo_title" maxlength="70" class="form-control mb-3" value="<?= esc($val('seo_title')) ?>" placeholder="Gunakan judul utama atau kosongkan untuk otomatis">
+                <label for="seoDescription" class="form-label small">Deskripsi SEO <span class="text-muted">(maks. 170 karakter)</span></label>
+                <textarea id="seoDescription" name="seo_description" maxlength="170" rows="3" class="form-control mb-3" placeholder="Ringkasan yang menarik untuk hasil pencarian"><?= esc($val('seo_description')) ?></textarea>
+                <label for="seoKeywords" class="form-label small">Kata kunci</label>
+                <input id="seoKeywords" name="seo_keywords" maxlength="255" class="form-control mb-3" value="<?= esc($val('seo_keywords')) ?>" placeholder="kata kunci 1, kata kunci 2">
+                <label for="canonicalUrl" class="form-label small">URL kanonik</label>
+                <input id="canonicalUrl" name="canonical_url" type="url" maxlength="500" class="form-control mb-3" value="<?= esc($val('canonical_url')) ?>" placeholder="<?= esc(base_url()) ?>">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="robotsIndex" name="robots_index" value="0" <?= (int) $val('robots_index', 1) === 0 ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="robotsIndex">Jangan indeks halaman ini (noindex)</label>
+                </div>
+            </div>
         </div>
 
         <div class="col-lg-4">
@@ -197,6 +213,8 @@ $selectedTagIds = is_array($selectedTagIds) ? array_map('intval', $selectedTagId
         t = document.getElementById('title'),
         s = document.getElementById('slug'),
         ex = document.getElementById('excerpt'),
+        seoTitle = document.getElementById('seoTitle'),
+        seoDescription = document.getElementById('seoDescription'),
         thumbnailInput = document.getElementById('thumbnail'),
         thumbnailMediaId = document.getElementById('thumbnail-media-id'),
         thumbnailPreview = document.getElementById('thumbnail-preview'),
@@ -407,9 +425,11 @@ $selectedTagIds = is_array($selectedTagIds) ? array_map('intval', $selectedTagId
     function slugify(v) { return v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
     function prev() {
         if (!manual) s.value = slugify(t.value);
-        document.getElementById('gp-t').textContent = t.value || 'Judul halaman';
+        document.getElementById('gp-t').textContent = seoTitle.value || t.value || 'Judul halaman';
         document.getElementById('gp-u').textContent = location.origin + '/' + <?= json_encode($cfg['isPage'] ? '' : 'berita/') ?> + (s.value || 'slug');
-        if (ex) {
+        if (seoDescription.value) {
+            document.getElementById('gp-d').textContent = seoDescription.value;
+        } else if (ex) {
             document.getElementById('gp-d').textContent = ex.value || '';
         } else if (isHtmlMode) {
             var tmp = document.createElement('div');
@@ -420,6 +440,8 @@ $selectedTagIds = is_array($selectedTagIds) ? array_map('intval', $selectedTagId
         }
     }
     t.addEventListener('input', prev);
+    seoTitle.addEventListener('input', prev);
+    seoDescription.addEventListener('input', prev);
     if (ex) ex.addEventListener('input', prev);
     htmlCode.addEventListener('input', function () { if (!ex && isHtmlMode) prev(); });
     q.on('text-change', function () { if (!ex && !isHtmlMode) prev(); });

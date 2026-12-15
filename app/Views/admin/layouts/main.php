@@ -47,7 +47,7 @@ $M = [
     ],
     'Interaksi & SEO' => [
         ['Pesan Masuk', 'inbox', 'admin/messages', 'notifications.view'],
-        ['SEO & Analitik', 'graph-up', 'admin/soon/seo-analitik', 'seo.view'],
+        ['SEO & Analitik', 'graph-up', 'admin/seo-analitik', 'seo.view'],
     ],
     'Sistem & Keamanan' => [
         ['Pengguna', 'people', null, 'users.view', [['Semua Pengguna', 'admin/users', 'users.view'], ['Tambah Pengguna', 'admin/users/create', 'users.create']]],

@@ -30,8 +30,44 @@ $logoImageUrl = $identity['logo_image_url'] === ''
     ? ''
     : (str_starts_with($identity['logo_image_url'], '/') ? base_url(ltrim($identity['logo_image_url'], '/')) : $identity['logo_image_url']);
 
-$full = ($title ?? ($identity['school_name'] . ' ' . $identity['location_name'])) . (($home ?? false) ? ' | Mencetak Generasi Unggul Teknologi Industri' : ' | ' . $identity['school_name'] . ' ' . $identity['location_name']);
-$desc = $desc ?? 'SMK SMTI Banda Aceh membekali siswa dengan kompetensi teknologi industri, karakter profesional, dan pengalaman praktik nyata.';
+$seoSettings = [
+    'seo_site_title' => 'SMK SMTI Banda Aceh',
+    'seo_site_description' => 'SMK SMTI Banda Aceh membekali siswa dengan kompetensi teknologi industri, karakter profesional, dan pengalaman praktik nyata.',
+    'seo_keywords' => 'SMK SMTI Banda Aceh, sekolah industri, teknologi industri',
+    'seo_google_verification' => '',
+    'seo_bing_verification' => '',
+    'seo_robots' => 'index,follow',
+    'seo_og_image' => '',
+    'seo_schema_enabled' => '1',
+];
+try {
+    $db = db_connect();
+    if ($db->tableExists('settings')) {
+        $rows = $db->table('settings')->select('setting_key, setting_value')->whereIn('setting_key', array_keys($seoSettings))->get()->getResultArray();
+        foreach ($rows as $row) {
+            $seoSettings[$row['setting_key']] = (string) $row['setting_value'];
+        }
+    }
+} catch (\Throwable $e) {
+    log_message('warning', 'Public SEO settings could not be loaded: {0}', [$e->getMessage()]);
+}
+$full = trim((string) ($seoTitle ?? $title ?? $seoSettings['seo_site_title']));
+$full = $full !== '' ? $full : $seoSettings['seo_site_title'];
+$desc = trim((string) ($seoDescription ?? $desc ?? $seoSettings['seo_site_description']));
+$desc = $desc !== '' ? $desc : $seoSettings['seo_site_description'];
+$canonical = trim((string) ($canonicalUrl ?? ''));
+$canonical = $canonical !== '' ? $canonical : current_url();
+$robots = trim((string) ($robotsIndex ?? ''));
+$robots = $robots !== '' ? $robots : $seoSettings['seo_robots'];
+$keywords = trim((string) ($seoKeywords ?? $seoSettings['seo_keywords']));
+$ogImage = trim((string) ($seoSettings['seo_og_image']));
+$schema = [
+    '@context' => 'https://schema.org',
+    '@type' => 'EducationalOrganization',
+    'name' => $identity['school_name'] . ' ' . $identity['location_name'],
+    'url' => base_url(),
+    'description' => $seoSettings['seo_site_description'],
+];
 ?><!DOCTYPE html>
 <html lang="id">
 <head>
@@ -40,7 +76,14 @@ $desc = $desc ?? 'SMK SMTI Banda Aceh membekali siswa dengan kompetensi teknolog
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title><?= esc($full) ?></title>
 <meta name="description" content="<?= esc($desc) ?>">
-<meta property="og:title" content="<?= esc($full) ?>"><meta property="og:description" content="<?= esc($desc) ?>"><meta property="og:type" content="website">
+<meta name="robots" content="<?= esc($robots) ?>">
+<?php if ($keywords !== ''): ?><meta name="keywords" content="<?= esc($keywords) ?>"><?php endif; ?>
+<?php if ($seoSettings['seo_google_verification'] !== ''): ?><meta name="google-site-verification" content="<?= esc($seoSettings['seo_google_verification']) ?>"><?php endif; ?>
+<?php if ($seoSettings['seo_bing_verification'] !== ''): ?><meta name="msvalidate.01" content="<?= esc($seoSettings['seo_bing_verification']) ?>"><?php endif; ?>
+<link rel="canonical" href="<?= esc($canonical) ?>">
+<meta property="og:title" content="<?= esc($full) ?>"><meta property="og:description" content="<?= esc($desc) ?>"><meta property="og:type" content="website"><meta property="og:url" content="<?= esc($canonical) ?>">
+<?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage) ?>"><?php endif; ?>
+<?php if ($seoSettings['seo_schema_enabled'] === '1'): ?><script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">

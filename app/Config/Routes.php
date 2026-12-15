@@ -93,6 +93,10 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
     // Laporan komprehensif website
     $routes->post('laporan/cetak', 'Admin\Reports::download', ['filter' => 'permission:settings.view']);
 
+    // SEO dan analitik
+    $routes->get('seo-analitik', 'Admin\SeoAnalytics::index', ['filter' => 'permission:seo.view']);
+    $routes->post('seo-analitik', 'Admin\SeoAnalytics::update', ['filter' => 'permission:seo.edit']);
+
     $routes->get('soon/(:segment)', 'Admin\Soon::show/$1');
 
     // Ganti password
@@ -114,6 +118,8 @@ $routes->group('admin', ['filter' => 'auth'], static function ($routes) {
 });
 
 // Website publik
+$routes->get('sitemap.xml', 'Frontend\Seo::sitemap');
+$routes->get('robots.txt', 'Frontend\Seo::robots');
 $routes->get('berita', 'Frontend\News::index');
 $routes->get('berita/(:segment)', 'Frontend\News::show/$1');
 $routes->get('galeri', 'Frontend\Gallery::index');

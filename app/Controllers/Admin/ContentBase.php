@@ -463,6 +463,11 @@ abstract class ContentBase extends BaseController
             'title'        => $title,
             'slug'         => $this->uniqueSlug((string) ($r->getPost('slug') ?: $title), $id),
             'content'      => strip_tags((string) $r->getPost('content'), self::ALLOWED_TAGS),
+            'seo_title'    => trim((string) $r->getPost('seo_title')) ?: null,
+            'seo_description' => trim((string) $r->getPost('seo_description')) ?: null,
+            'seo_keywords' => trim((string) $r->getPost('seo_keywords')) ?: null,
+            'canonical_url' => trim((string) $r->getPost('canonical_url')) ?: null,
+            'robots_index' => $r->getPost('robots_index') === '0' ? 0 : 1,
             'status'       => $status,
             'published_at' => $pubAt,
         ];
@@ -483,7 +488,14 @@ abstract class ContentBase extends BaseController
 
     private function validateContentRequest(): bool
     {
-        $rules = ['title' => 'required|max_length[200]'];
+        $rules = [
+            'title' => 'required|max_length[200]',
+            'seo_title' => 'permit_empty|max_length[70]',
+            'seo_description' => 'permit_empty|max_length[170]',
+            'seo_keywords' => 'permit_empty|max_length[255]',
+            'canonical_url' => 'permit_empty|max_length[500]|valid_url',
+            'robots_index' => 'permit_empty|in_list[0,1]',
+        ];
         $file = $this->isPage() ? null : $this->request->getFile('thumbnail');
 
         if ($file !== null && $file->getError() !== UPLOAD_ERR_NO_FILE) {
