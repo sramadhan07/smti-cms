@@ -46,42 +46,31 @@ try {
             ->orderBy('id')
             ->get()
             ->getResultArray();
-        $itemsById = [];
-        foreach ($rows as $row) {
-            if ($row['parent_id'] !== null) {
-                continue;
-            }
+        $menu = [];
+        foreach (navigation_tree($rows) as $row) {
             $href = $resolveNavigationUrl(trim((string) $row['url']));
             if ($href === null) {
                 continue;
             }
-            $itemsById[(int) $row['id']] = [
+            $item = [
                 'title' => (string) $row['label'],
                 'href' => $href,
                 'path' => str_starts_with($row['url'], '/') ? trim((string) parse_url($row['url'], PHP_URL_PATH), '/') : null,
                 'target_blank' => (int) $row['target_blank'] === 1,
                 'children' => [],
             ];
-        }
-        foreach ($rows as $row) {
-            $parentId = (int) ($row['parent_id'] ?? 0);
-            if ($parentId === 0 || ! isset($itemsById[$parentId])) {
-                continue;
+            foreach ($row['children'] as $child) {
+                $childHref = $resolveNavigationUrl(trim((string) $child['url']));
+                if ($childHref === null) {
+                    continue;
+                }
+                $item['children'][] = [
+                    'title' => (string) $child['label'],
+                    'href' => $childHref,
+                    'path' => str_starts_with($child['url'], '/') ? trim((string) parse_url($child['url'], PHP_URL_PATH), '/') : null,
+                    'target_blank' => (int) $child['target_blank'] === 1,
+                ];
             }
-            $href = $resolveNavigationUrl(trim((string) $row['url']));
-            if ($href === null) {
-                continue;
-            }
-            $itemsById[$parentId]['children'][] = [
-                'title' => (string) $row['label'],
-                'href' => $href,
-                'path' => str_starts_with($row['url'], '/') ? trim((string) parse_url($row['url'], PHP_URL_PATH), '/') : null,
-                'target_blank' => (int) $row['target_blank'] === 1,
-            ];
-        }
-        // Satu daftar, urut sesuai kolom "Urutan" di admin
-        $menu = [];
-        foreach ($itemsById as $item) {
             $menu[] = $item;
         }
     }
@@ -91,7 +80,15 @@ try {
 
 // Menu bawaan hanya dipakai bila database/tabel belum tersedia
 if ($menu === null) {
-    $menu = array_merge($fallbackNavLinks, $fallbackNavigationGroups);
+    $menu = [
+        $fallbackNavLinks[0],
+        $fallbackNavLinks[1],
+        $fallbackNavigationGroups[0],
+        $fallbackNavigationGroups[1],
+        $fallbackNavLinks[2],
+        $fallbackNavLinks[3],
+        $fallbackNavLinks[4],
+    ];
 }
 
 // Menu dengan tautan /spmb tampil sebagai tombol khusus

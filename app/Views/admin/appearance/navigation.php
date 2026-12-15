@@ -4,7 +4,7 @@
 <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
     <div>
         <h5 class="sec mb-1">Menu Navigasi</h5>
-        <p class="text-muted small mb-0">Kelola menu utama dan submenu yang tampil di website.</p>
+        <p class="text-muted small mb-0">Urutan menu induk dan submenu mengikuti nomor <strong>Urutan</strong> masing-masing.</p>
     </div>
     <?php if (can('navigation.create')): ?>
         <a href="<?= base_url('admin/navigation/create') ?>" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Tambah Menu</a>

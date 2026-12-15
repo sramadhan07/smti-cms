@@ -18,30 +18,16 @@ class Navigation extends BaseController
             ]);
         }
 
+        helper('site');
         $rows = db_connect()->table('navigation_items n')
             ->select('n.*, p.label AS parent_label')
             ->join('navigation_items p', 'p.id = n.parent_id', 'left')
-            ->orderBy('n.sort_order')
-            ->orderBy('n.id')
             ->get()
             ->getResultArray();
 
-        $items = [];
-        foreach ($rows as $row) {
-            if ($row['parent_id'] === null) {
-                $row['children'] = [];
-                $items[(int) $row['id']] = $row;
-            }
-        }
-        foreach ($rows as $row) {
-            if ($row['parent_id'] !== null && isset($items[(int) $row['parent_id']])) {
-                $items[(int) $row['parent_id']]['children'][] = $row;
-            }
-        }
-
         return view('admin/appearance/navigation', [
             'title' => 'Menu Navigasi',
-            'items' => array_values($items),
+            'items' => navigation_tree($rows),
             'migrationRequired' => false,
         ]);
     }

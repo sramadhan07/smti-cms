@@ -27,8 +27,9 @@
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label for="menuOrder" class="form-label">Urutan tampil</label>
+                    <label for="menuOrder" class="form-label">Nomor urut</label>
                     <input id="menuOrder" type="number" min="0" name="sort_order" class="form-control" value="<?= esc(old('sort_order', $item['sort_order'] ?? '0')) ?>">
+                    <div class="form-text">Menu induk diurutkan antarinduk; submenu diurutkan dalam induknya.</div>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="menuStatus" class="form-label">Status</label>

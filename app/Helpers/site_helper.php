@@ -25,6 +25,44 @@ if (! function_exists('ringkas')) {
     }
 }
 
+if (! function_exists('navigation_tree')) {
+    function navigation_tree(array $rows): array
+    {
+        $parents = [];
+        $children = [];
+
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            if ($row['parent_id'] === null) {
+                $parents[] = $row;
+            } else {
+                $children[(int) $row['parent_id']][] = $row;
+            }
+        }
+
+        $sort = static function (array $a, array $b): int {
+            return ((int) ($a['sort_order'] ?? 0) <=> (int) ($b['sort_order'] ?? 0))
+                ?: ((int) ($a['id'] ?? 0) <=> (int) ($b['id'] ?? 0));
+        };
+
+        usort($parents, $sort);
+        foreach ($children as &$items) {
+            usort($items, $sort);
+        }
+        unset($items);
+
+        foreach ($parents as &$parent) {
+            $parent['children'] = $children[(int) $parent['id']] ?? [];
+        }
+        unset($parent);
+
+        return $parents;
+    }
+}
+
 // Menyaring HTML konten: hanya atribut href/src/alt, tanpa javascript: dan on*=
 if (! function_exists('clean_html')) {
     function clean_html(string $html): string
