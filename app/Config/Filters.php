@@ -36,6 +36,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'auth' => \App\Filters\AuthFilter::class,
         'permission' => \App\Filters\PermissionFilter::class,
+        'website_analytics' => \App\Filters\WebsiteAnalyticsFilter::class,
     ];
 
     /**
@@ -76,6 +77,7 @@ class Filters extends BaseFilters
         'before' => [
             // 'honeypot',
              'csrf',
+            'website_analytics' => ['except' => ['admin/*', 'login', 'logout', 'assets/*', 'uploads/*', 'pesan/soal']],
             // 'invalidchars',
         ],
         'after' => [

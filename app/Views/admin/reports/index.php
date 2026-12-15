@@ -8,7 +8,7 @@
 <div class="card shadow-sm border-0">
     <div class="card-body">
         <h5 class="mb-1">Laporan Pengelolaan dan Statistik Website</h5>
-        <p class="text-muted small mb-3">Isi data yang tersedia. Kolom kosong akan ditulis <strong>[Belum diisi]</strong> pada laporan tanpa dibuatkan angka atau bukti palsu.</p>
+        <p class="text-muted small mb-3">Statistik pengunjung diambil otomatis dari aktivitas website. Data yang tidak tersedia dari server ditulis <strong>[Belum diisi]</strong>.</p>
 
         <form method="post" action="<?= base_url('admin/laporan/unduh') ?>">
             <?= csrf_field() ?>
@@ -42,16 +42,11 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Periode pembanding</label>
-                    <input class="form-control" name="identity[comparison_period]" placeholder="Contoh: November 2026">
+                    <input class="form-control" value="Dihitung otomatis dengan durasi periode yang sama" readonly>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Sumber data statistik</label>
-                    <select class="form-select" name="identity[data_source]">
-                        <option value="">[Belum diisi]</option>
-                        <option>Google Analytics 4</option>
-                        <option>Log Server</option>
-                        <option>Matomo</option>
-                    </select>
+                    <input class="form-control" value="Statistik internal website CMS" readonly>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Nama penyusun</label>
@@ -79,78 +74,8 @@
                 </div>
             </div>
 
-            <h6 class="border-bottom pb-2 mt-4">Statistik Pengunjung</h6>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead><tr><th>Indikator</th><th>Periode ini</th><th>Periode lalu</th></tr></thead>
-                    <tbody>
-                    <?php
-                    $metrics = [
-                        'users' => ['Total pengunjung (users)', 'number'],
-                        'new_users' => ['Pengunjung baru', 'number'],
-                        'returning_users' => ['Pengunjung kembali', 'number'],
-                        'sessions' => ['Total sesi', 'number'],
-                        'pageviews' => ['Tayangan halaman', 'number'],
-                        'pages_per_session' => ['Halaman per sesi', 'decimal'],
-                        'avg_duration' => ['Rata-rata durasi (mm:ss)', 'text'],
-                        'engagement_rate' => ['Rasio keterlibatan (%)', 'decimal'],
-                    ];
-                    foreach ($metrics as $key => [$label, $type]): ?>
-                        <tr>
-                            <td><?= esc($label) ?></td>
-                            <td><input class="form-control form-control-sm" type="<?= $type === 'text' ? 'text' : 'number' ?>" step="<?= $type === 'decimal' ? '0.01' : '1' ?>" name="stats[current][<?= $key ?>]" placeholder="[Belum diisi]"></td>
-                            <td><input class="form-control form-control-sm" type="<?= $type === 'text' ? 'text' : 'number' ?>" step="<?= $type === 'decimal' ? '0.01' : '1' ?>" name="stats[previous][<?= $key ?>]" placeholder="[Belum diisi]"></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="row g-3 mt-1">
-                <div class="col-md-4"><label class="form-label">Perangkat utama</label><textarea class="form-control" rows="2" name="stats[devices]" placeholder="Contoh: Mobile 70%, Desktop 28%, Tablet 2%"></textarea></div>
-                <div class="col-md-4"><label class="form-label">Peramban utama</label><textarea class="form-control" rows="2" name="stats[browsers]" placeholder="Contoh: Chrome, Safari, Firefox"></textarea></div>
-                <div class="col-md-4"><label class="form-label">Wilayah pengunjung teratas</label><textarea class="form-control" rows="2" name="stats[regions]" placeholder="Contoh: Aceh, Sumatera Utara, DKI Jakarta"></textarea></div>
-            </div>
-
-            <h6 class="border-bottom pb-2 mt-4">5 Halaman/Dokumen Terpopuler</h6>
-            <div class="table-responsive">
-                <table class="table table-sm">
-                    <thead><tr><th>Judul</th><th>URL</th><th>Tayangan/unduhan</th><th>Kategori</th></tr></thead>
-                    <tbody>
-                    <?php for ($i = 0; $i < 5; $i++): ?>
-                        <tr>
-                            <td><input class="form-control form-control-sm" name="stats[top_pages][<?= $i ?>][title]"></td>
-                            <td><input class="form-control form-control-sm" name="stats[top_pages][<?= $i ?>][url]"></td>
-                            <td><input class="form-control form-control-sm" type="number" min="0" name="stats[top_pages][<?= $i ?>][views]"></td>
-                            <td><input class="form-control form-control-sm" name="stats[top_pages][<?= $i ?>][category]"></td>
-                        </tr>
-                    <?php endfor; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <h6 class="border-bottom pb-2 mt-4">Sumber Trafik</h6>
-            <div class="table-responsive">
-                <table class="table table-sm">
-                    <thead><tr><th>Sumber</th><th>Jumlah sesi</th><th>Persentase</th></tr></thead>
-                    <tbody>
-                    <?php foreach (['Organic Search', 'Direct', 'Organic Social', 'Referral'] as $i => $source): ?>
-                        <tr>
-                            <td><input class="form-control form-control-sm" name="stats[traffic][<?= $i ?>][source]" value="<?= esc($source) ?>" readonly></td>
-                            <td><input class="form-control form-control-sm" type="number" min="0" name="stats[traffic][<?= $i ?>][sessions]"></td>
-                            <td><input class="form-control form-control-sm" type="number" min="0" max="100" step="0.01" name="stats[traffic][<?= $i ?>][percentage]"></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-
-            <h6 class="border-bottom pb-2 mt-4">Layanan Publik dan Interaksi</h6>
-            <div class="row g-3">
-                <div class="col-md-6"><label class="form-label">Klik layanan</label><input class="form-control" type="number" min="0" name="stats[service_clicks]"></div>
-                <div class="col-md-6"><label class="form-label">Unduhan dokumen</label><input class="form-control" type="number" min="0" name="stats[document_downloads]"></div>
-                <div class="col-md-6"><label class="form-label">Permohonan PPID (jumlah/status)</label><textarea class="form-control" rows="2" name="stats[ppid_requests]" placeholder="Contoh: 12 permohonan; 8 selesai; 4 proses"></textarea></div>
-                <div class="col-md-6"><label class="form-label">Pengaduan (jumlah/status)</label><textarea class="form-control" rows="2" name="stats[complaints]" placeholder="Contoh: 5 pengaduan; 3 selesai; 2 proses"></textarea></div>
+            <div class="alert alert-info">
+                Statistik periode berjalan dan pembanding, halaman terpopuler, sumber trafik, perangkat, serta peramban akan diambil otomatis ketika laporan dibuat.
             </div>
 
             <h6 class="border-bottom pb-2 mt-4">Kepatuhan Regulasi dan Konten</h6>
