@@ -53,6 +53,7 @@ $M = [
         ['Pengguna', 'people', null, 'users.view', [['Semua Pengguna', 'admin/users', 'users.view'], ['Tambah Pengguna', 'admin/users/create', 'users.create']]],
         ['Role & Hak Akses', 'shield-lock', 'admin/roles', 'users.manage'],
         ['Activity Log', 'clock-history', 'admin/soon/activity-log', 'logs.view'],
+        ['Laporan Website', 'file-earmark-bar-graph', 'admin/laporan', 'settings.view'],
         ['Pengaturan Umum', 'gear', 'admin/soon/pengaturan-umum', 'settings.view'],
     ],
 ];
