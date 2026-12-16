@@ -4307,63 +4307,45 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
 .svc-color-card .svc-bento-content h3 { transform: translateZ(18px); }
 .svc-color-card .svc-bento-content p { transform: translateZ(10px); }
 
-/* Program cards flip to reveal the description and an alternate photo */
-.prog-card { perspective: 1200px; }
+/* Program cards swap to their program color on hover/focus */
+.tone-blue.prog-card { --prog-tone: var(--blue); }
+.tone-green.prog-card { --prog-tone: var(--green); }
+.tone-navy.prog-card { --prog-tone: var(--kmp-navy); }
 
-.prog-flip {
-  display: grid;
-  flex: 1 1 auto;
-  min-height: 0;
-  transform-style: preserve-3d;
-  transition: transform .78s cubic-bezier(.2, .75, .2, 1);
+.prog-card {
+  transition:
+    transform .4s var(--ease-spring),
+    box-shadow .35s,
+    border-color .35s,
+    background-color .35s,
+    color .35s;
 }
 
-.prog-face {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  grid-area: 1 / 1;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+.prog-card h3,
+.prog-card p {
+  transition: color .35s;
 }
 
-.prog-face h3 { flex: none; }
-
-.prog-back {
-  padding: 1rem;
-  overflow: hidden;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #003366, #0066b2);
+.prog-card:hover,
+.prog-card:focus-within {
   color: #fff;
-  transform: rotateY(180deg);
+  background-color: var(--prog-tone);
+  border-color: var(--prog-tone);
+  box-shadow: 0 26px 50px -18px color-mix(in srgb, var(--prog-tone), transparent 35%);
 }
 
-.prog-back .prog-inset {
-  width: 100%;
-  margin-bottom: .85rem;
-}
-
-.prog-back .prog-back-copy {
-  margin: auto 0;
-}
-
-.prog-back h3 {
-  padding: 0;
-  margin-bottom: .45rem;
+.prog-card:hover h3,
+.prog-card:hover p,
+.prog-card:focus-within h3,
+.prog-card:focus-within p {
   color: #fff;
-  font-size: 1.12rem;
 }
 
-.prog-back p {
-  padding: 0;
-  margin: 0;
-  color: rgba(255, 255, 255, .9);
-  font-size: .88rem;
-}
-
-.prog-card:hover .prog-flip,
-.prog-card:focus-within .prog-flip {
-  transform: rotateY(180deg);
+.prog-card:hover .prog-cta,
+.prog-card:focus-within .prog-cta {
+  color: var(--prog-tone);
+  background: #fff;
+  border-color: #fff;
 }
 
 /* A rotating four-sided cube inside the SPMB CTA */
@@ -4446,7 +4428,6 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .svc-bento-card,
   .svc-color-card .svc-color-icon,
-  .prog-flip,
   #mainNav .btn-nav-spmb,
   .spmb-cube {
     animation: none !important;
@@ -4459,9 +4440,53 @@ footer a:hover { color: #ffffff; text-decoration: underline; }
   .svc-color-card:focus-visible .svc-color-icon {
     transform: none !important;
   }
+}
 
-  .prog-card:hover .prog-flip,
-  .prog-card:focus-within .prog-flip {
-    transform: rotateY(180deg) !important;
-  }
+/* Compact announcement articles */
+.announcement-panel {
+  margin: 1.25rem 0 1.75rem;
+}
+
+.announcement-head {
+  gap: .75rem;
+  padding: .85rem 1rem;
+}
+
+.announcement-mark {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.announcement-heading h3 { font-size: 1.1rem; }
+.announcement-heading p { font-size: .8rem; }
+
+.announcement-list {
+  gap: .7rem;
+  padding: .75rem;
+}
+
+.announcement-media { aspect-ratio: 16 / 6; }
+.announcement-copy { padding: .7rem .8rem .75rem; }
+.announcement-copy h4 {
+  margin: .25rem 0;
+  font-size: .92rem;
+  line-height: 1.3;
+}
+
+.announcement-copy p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-bottom: .45rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .announcement-panel { margin: 1rem 0 1.4rem; }
+  .announcement-head { padding: .75rem; }
+  .announcement-list { gap: .55rem; padding: .55rem; }
+  .announcement-media { aspect-ratio: 16 / 5; }
 }
