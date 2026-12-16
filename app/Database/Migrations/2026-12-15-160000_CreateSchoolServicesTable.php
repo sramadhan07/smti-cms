@@ -17,7 +17,7 @@ class CreateSchoolServicesTable extends Migration
             'title' => ['type' => 'VARCHAR', 'constraint' => 100],
             'description' => ['type' => 'VARCHAR', 'constraint' => 255],
             'url' => ['type' => 'VARCHAR', 'constraint' => 500],
-            'icon' => ['type' => 'VARCHAR', 'constraint' => 50, 'default' => 'bi-grid'],
+            'icon' => ['type' => 'VARCHAR', 'constraint' => 500, 'default' => 'bi-grid'],
             'color' => ['type' => 'VARCHAR', 'constraint' => 7, 'default' => '#003366'],
             'sort_order' => ['type' => 'INT', 'constraint' => 11, 'default' => 0],
             'status' => ['type' => 'VARCHAR', 'constraint' => 10, 'default' => 'publish'],

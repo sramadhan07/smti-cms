@@ -11,7 +11,8 @@ class SiteIdentity extends BaseController
         'school_name' => 'SMK SMTI',
         'location_name' => 'BANDA ACEH',
         'logo_mark' => 'SMTI',
-        'logo_image_url' => '',
+        'logo_image_url' => '/uploads/media/df3a0ddc952cda533b618b72621fb176.webp',
+        'logo_secondary_image_url' => '/uploads/media/808b7b81505197fc4f62a3203344ef1f.webp',
         'primary_color' => '#003366',
         'accent_color' => '#009b4d',
     ];
@@ -39,11 +40,13 @@ class SiteIdentity extends BaseController
             $identity[$key] = $value;
         }
 
-        $logoUrl = trim((string) $this->request->getPost('logo_image_url'));
-        if (mb_strlen($logoUrl) > 500 || ($logoUrl !== '' && ! $this->isSafeImageUrl($logoUrl))) {
-            return redirect()->back()->withInput()->with('error', 'Logo harus berupa URL HTTPS atau path gambar di /uploads/media/.');
+        foreach (['logo_image_url', 'logo_secondary_image_url'] as $key) {
+            $logoUrl = trim((string) $this->request->getPost($key));
+            if (mb_strlen($logoUrl) > 500 || ($logoUrl !== '' && ! $this->isSafeImageUrl($logoUrl))) {
+                return redirect()->back()->withInput()->with('error', 'Logo harus berupa URL HTTPS atau path gambar di /uploads/media/.');
+            }
+            $identity[$key] = $logoUrl;
         }
-        $identity['logo_image_url'] = $logoUrl;
 
         foreach (['primary_color', 'accent_color'] as $key) {
             $value = trim((string) $this->request->getPost($key));
@@ -91,6 +94,11 @@ class SiteIdentity extends BaseController
                 ->getResultArray();
             foreach ($rows as $row) {
                 $identity[$row['setting_key']] = (string) $row['setting_value'];
+            }
+        }
+        foreach (['logo_image_url', 'logo_secondary_image_url'] as $key) {
+            if ($identity[$key] === '') {
+                $identity[$key] = self::DEFAULTS[$key];
             }
         }
 

@@ -20,10 +20,15 @@
                     <input id="logoMark" name="logo_mark" class="form-control" maxlength="12" value="<?= esc(old('logo_mark', $identity['logo_mark'])) ?>" required>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label for="logoUrl" class="form-label">URL logo gambar <span class="text-muted">(opsional)</span></label>
+                    <label for="logoUrl" class="form-label">Logo utama <span class="text-muted">(opsional)</span></label>
                     <input id="logoUrl" name="logo_image_url" class="form-control" maxlength="500" placeholder="/uploads/media/logo.webp" value="<?= esc(old('logo_image_url', $identity['logo_image_url'])) ?>">
-                    <div class="form-text">Kosongkan untuk menggunakan teks logo.</div>
+                    <div class="form-text">Kosongkan untuk memakai logo bawaan sekolah.</div>
                     <a href="<?= base_url('admin/media') ?>" target="_blank" rel="noopener noreferrer" class="small">Buka Media Library</a>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="logoSecondaryUrl" class="form-label">Logo kedua <span class="text-muted">(opsional)</span></label>
+                    <input id="logoSecondaryUrl" name="logo_secondary_image_url" class="form-control" maxlength="500" placeholder="/uploads/media/logo-kemenperin.png" value="<?= esc(old('logo_secondary_image_url', $identity['logo_secondary_image_url'])) ?>">
+                    <div class="form-text">Ditampilkan berdampingan dengan logo utama; kosongkan untuk logo bawaan Kemenperin.</div>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="primaryColor" class="form-label">Warna utama</label>

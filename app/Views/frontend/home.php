@@ -29,6 +29,7 @@ $keahlian = $keahlian ?? [
     'title' => 'Teknik Kimia Industri',
     'desc' => 'Pengendalian proses produksi pabrik, operasi unit kimia, utilitas, dan pengolahan limbah industri.',
     'img' => 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=80',
+    'img_swap' => 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80',
     'url' => base_url('keahlian/teknik-kimia-industri'),
     'tone' => 'blue'
   ],
@@ -37,6 +38,7 @@ $keahlian = $keahlian ?? [
     'title' => 'Analisis Pengujian Laboratorium',
     'desc' => 'Pembelajaran analisis sampel, teknik pengujian, pengendalian mutu, dan penerapan prosedur keselamatan kerja laboratorium.',
     'img' => 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80',
+    'img_swap' => 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=80',
     'url' => base_url('keahlian/analisis-pengujian-laboratorium'),
     'tone' => 'green'
   ],
@@ -45,6 +47,7 @@ $keahlian = $keahlian ?? [
     'title' => 'Teknik Mekanik Industri',
     'desc' => 'Perawatan mesin manufaktur, fabrikasi logam presisi, pengelasan, dan manajemen keandalan aset industri.',
     'img' => 'https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=1000&q=80',
+    'img_swap' => 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=80',
     'url' => base_url('keahlian/teknik-mekanik-industri'),
     'tone' => 'navy'
   ]
@@ -114,17 +117,33 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
   <div class="prog-grid">
     <?php foreach ($keahlian as $idx => $p): ?>
     <article class="prog-card tone-<?= esc($p['tone'] ?? 'blue') ?> rv" style="--d:<?= number_format($idx * 0.12, 2) ?>s">
-      <div>
-        <div class="prog-inset">
-          <?php if (! empty($p['img'])): ?>
-            <img src="<?= esc($p['img']) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
-          <?php else: ?>
-            <div class="prog-inset-empty"><span><?= esc($p['title']) ?></span></div>
-          <?php endif; ?>
-          <span class="prog-code"><?= esc($p['code']) ?></span>
+      <?php $swapImage = (string) ($p['img_swap'] ?? ($slides !== [] ? ($slides[($idx + 1) % count($slides)]['img'] ?? ($p['img'] ?? '')) : ($p['img'] ?? ''))); ?>
+      <div class="prog-flip">
+        <div class="prog-face prog-front">
+          <div class="prog-inset">
+            <?php if (! empty($p['img'])): ?>
+              <img src="<?= esc($p['img']) ?>" alt="<?= esc($p['title']) ?>" loading="lazy">
+            <?php else: ?>
+              <div class="prog-inset-empty"><span><?= esc($p['title']) ?></span></div>
+            <?php endif; ?>
+            <span class="prog-code"><?= esc($p['code']) ?></span>
+          </div>
+          <h3><?= esc($p['title']) ?></h3>
         </div>
-        <h3><?= esc($p['title']) ?></h3>
-        <p><?= esc($p['desc']) ?></p>
+        <div class="prog-face prog-back">
+          <div class="prog-inset">
+            <?php if ($swapImage !== ''): ?>
+              <img src="<?= esc($swapImage) ?>" alt="" loading="lazy">
+            <?php else: ?>
+              <div class="prog-inset-empty"><span><?= esc($p['title']) ?></span></div>
+            <?php endif; ?>
+            <span class="prog-code"><?= esc($p['code']) ?></span>
+          </div>
+          <div class="prog-back-copy">
+            <h3><?= esc($p['title']) ?></h3>
+            <p><?= esc($p['desc']) ?></p>
+          </div>
+        </div>
       </div>
       <a href="<?= esc($p['url'] ?? base_url('berita')) ?>" class="prog-cta">Eksplorasi Kompetensi</a>
     </article>
@@ -153,7 +172,13 @@ $newsPageUrl = static fn (int $page): string => base_url() . '?news_page=' . $pa
           <span class="svc-bento-arrow" aria-hidden="true">&nearr;</span>
         </div>
         <div class="svc-bento-content">
-          <span class="svc-color-icon"><i class="bi <?= esc($service['icon']) ?>"></i></span>
+          <span class="svc-color-icon">
+            <?php if (str_starts_with((string) $service['icon'], 'bi-')): ?>
+              <i class="bi <?= esc($service['icon']) ?>" aria-hidden="true"></i>
+            <?php else: ?>
+              <img src="<?= esc(preg_match('/^https?:\/\//i', $service['icon']) ? $service['icon'] : base_url($service['icon']), 'attr') ?>" alt="" loading="lazy">
+            <?php endif; ?>
+          </span>
           <h3><?= esc($service['title']) ?></h3>
           <p><?= esc($service['description']) ?></p>
           <span class="svc-bento-cta">Akses Layanan &rarr;</span>

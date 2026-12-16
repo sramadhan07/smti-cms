@@ -138,11 +138,16 @@ $isNavigationGroupActive = static function (array $group) use ($isNavigationPath
 
 <nav id="mainNav">
   <a href="<?= base_url() ?>" class="logo">
-    <?php if ($logoImageUrl !== ''): ?>
-      <img src="<?= esc($logoImageUrl) ?>" alt="<?= esc($identity['school_name']) ?>" style="width:42px;height:42px;object-fit:contain">
-    <?php else: ?>
-      <em><?= esc($identity['logo_mark']) ?></em>
-    <?php endif; ?>
+    <span class="logo-marks">
+      <?php if ($logoImageUrl !== ''): ?>
+        <img class="logo-mark-primary" src="<?= esc($logoImageUrl) ?>" alt="<?= esc($identity['school_name']) ?>">
+      <?php else: ?>
+        <em><?= esc($identity['logo_mark']) ?></em>
+      <?php endif; ?>
+      <?php if ($logoSecondaryImageUrl !== ''): ?>
+        <img class="logo-mark-secondary" src="<?= esc($logoSecondaryImageUrl) ?>" alt="Logo identitas tambahan">
+      <?php endif; ?>
+    </span>
     <div class="logo-sub">
       <strong><?= esc($identity['school_name']) ?></strong>
       <span><?= esc($identity['location_name']) ?></span>
@@ -181,6 +186,14 @@ $isNavigationGroupActive = static function (array $group) use ($isNavigationPath
     <?php if ($spmb): ?>
     <a href="<?= esc($spmb['href']) ?>"<?= $linkAttr($spmb) ?> class="btn-nav-spmb" aria-label="Informasi SPMB">
       <span class="dot"></span>
+      <span class="spmb-cube" aria-hidden="true">
+        <span class="spmb-cube-face spmb-cube-front">S</span>
+        <span class="spmb-cube-face spmb-cube-right">P</span>
+        <span class="spmb-cube-face spmb-cube-back">M</span>
+        <span class="spmb-cube-face spmb-cube-left">B</span>
+        <span class="spmb-cube-face spmb-cube-top">✦</span>
+        <span class="spmb-cube-face spmb-cube-bottom">✦</span>
+      </span>
       <span class="lbl"><?= esc($spmb['title']) ?></span>
       <?= $svg('arrow', 'ar') ?>
     </a>
@@ -207,11 +220,16 @@ $isNavigationGroupActive = static function (array $group) use ($isNavigationPath
     <div class="sheet-grab" id="sheetGrab"><i></i></div>
     <div class="sheet-head">
       <div class="logo">
-        <?php if ($logoImageUrl !== ''): ?>
-          <img src="<?= esc($logoImageUrl) ?>" alt="<?= esc($identity['school_name']) ?>" style="width:38px;height:38px;object-fit:contain">
-        <?php else: ?>
-          <em><?= esc($identity['logo_mark']) ?></em>
-        <?php endif; ?>
+        <span class="logo-marks">
+          <?php if ($logoImageUrl !== ''): ?>
+            <img class="logo-mark-primary" src="<?= esc($logoImageUrl) ?>" alt="<?= esc($identity['school_name']) ?>">
+          <?php else: ?>
+            <em><?= esc($identity['logo_mark']) ?></em>
+          <?php endif; ?>
+          <?php if ($logoSecondaryImageUrl !== ''): ?>
+            <img class="logo-mark-secondary" src="<?= esc($logoSecondaryImageUrl) ?>" alt="Logo identitas tambahan">
+          <?php endif; ?>
+        </span>
         <div class="logo-sub"><strong><?= esc($identity['school_name']) ?></strong><span><?= esc($identity['location_name']) ?></span></div>
       </div>
       <button type="button" class="sheet-x" data-close aria-label="Tutup">&times;</button>

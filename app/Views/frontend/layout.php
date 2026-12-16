@@ -4,7 +4,8 @@ $identity = [
     'school_name' => 'SMK SMTI',
     'location_name' => 'BANDA ACEH',
     'logo_mark' => 'SMTI',
-    'logo_image_url' => '',
+    'logo_image_url' => '/uploads/media/df3a0ddc952cda533b618b72621fb176.webp',
+    'logo_secondary_image_url' => '/uploads/media/808b7b81505197fc4f62a3203344ef1f.webp',
     'primary_color' => '#003366',
     'accent_color' => '#009b4d',
 ];
@@ -17,6 +18,12 @@ try {
             $identity[$setting['setting_key']] = (string) $setting['setting_value'];
         }
     }
+    $identity['logo_image_url'] = $identity['logo_image_url'] !== ''
+        ? $identity['logo_image_url']
+        : '/uploads/media/df3a0ddc952cda533b618b72621fb176.webp';
+    $identity['logo_secondary_image_url'] = $identity['logo_secondary_image_url'] !== ''
+        ? $identity['logo_secondary_image_url']
+        : '/uploads/media/808b7b81505197fc4f62a3203344ef1f.webp';
 } catch (\Throwable $e) {
     log_message('warning', 'Public site identity settings could not be loaded: {0}', [$e->getMessage()]);
 }
@@ -26,9 +33,16 @@ $identity['logo_image_url'] = preg_match('#^/uploads/media/[A-Za-z0-9._-]+\.(?:j
     || preg_match('#^https://[A-Za-z0-9.-]+(?::[0-9]+)?/[^\s\'"<>\\\\()]*$#i', $identity['logo_image_url'])
     ? $identity['logo_image_url']
     : '';
+$identity['logo_secondary_image_url'] = preg_match('#^/uploads/media/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$#i', $identity['logo_secondary_image_url'])
+    || preg_match('#^https://[A-Za-z0-9.-]+(?::[0-9]+)?/[^\s\'"<>\\\\()]*$#i', $identity['logo_secondary_image_url'])
+    ? $identity['logo_secondary_image_url']
+    : '';
 $logoImageUrl = $identity['logo_image_url'] === ''
     ? ''
     : (str_starts_with($identity['logo_image_url'], '/') ? base_url(ltrim($identity['logo_image_url'], '/')) : $identity['logo_image_url']);
+$logoSecondaryImageUrl = $identity['logo_secondary_image_url'] === ''
+    ? ''
+    : (str_starts_with($identity['logo_secondary_image_url'], '/') ? base_url(ltrim($identity['logo_secondary_image_url'], '/')) : $identity['logo_secondary_image_url']);
 
 $seoSettings = [
     'seo_site_title' => 'SMK SMTI Banda Aceh',
@@ -86,8 +100,9 @@ $schema = [
 <?php if ($seoSettings['seo_schema_enabled'] === '1'): ?><script type="application/ld+json"><?= json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-<link rel="stylesheet" href="<?= base_url('assets/css/site.css?v=29') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/site.css?v=31') ?>">
 </head>
 <body style="--kmp-navy: <?= esc($identity['primary_color']) ?>; --blue: <?= esc($identity['primary_color']) ?>; --green: <?= esc($identity['accent_color']) ?>;">
 <?php if ($preloader ?? false): ?>
@@ -103,6 +118,7 @@ $schema = [
 <?= view('frontend/navigasi', [
     'identity' => $identity,
     'logoImageUrl' => $logoImageUrl,
+    'logoSecondaryImageUrl' => $logoSecondaryImageUrl,
 ]) ?>
 
 <main><?= $this->renderSection('content') ?></main>

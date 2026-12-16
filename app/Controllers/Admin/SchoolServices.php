@@ -108,15 +108,48 @@ class SchoolServices extends BaseController
 
     private function validateService(): bool
     {
-        return $this->validate([
+        if (! $this->validate([
             'title' => 'required|max_length[100]',
             'description' => 'required|max_length[255]',
             'url' => 'required|max_length[500]|valid_url',
-            'icon' => 'required|max_length[50]|regex_match[/^bi-[a-z0-9-]+$/]',
+            'icon' => 'required|max_length[500]',
             'color' => 'required|max_length[7]|regex_match[/^#[0-9A-Fa-f]{6}$/]',
             'sort_order' => 'permit_empty|integer|greater_than_equal_to[0]',
             'status' => 'required|in_list[draft,publish]',
-        ]);
+        ])) {
+            return false;
+        }
+
+        if (! $this->isValidServiceIcon(trim((string) $this->request->getPost('icon')))) {
+            $this->validator->setError('icon', 'Ikon harus berupa kelas Bootstrap Icons, URL PNG/SVG, atau path gambar di folder assets.');
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private function isValidServiceIcon(string $icon): bool
+    {
+        if (preg_match('/^bi-[a-z0-9-]+$/', $icon) === 1) {
+            return true;
+        }
+
+        $path = parse_url($icon, PHP_URL_PATH);
+        if (! is_string($path) || preg_match('/\.(png|svg)$/i', $path) !== 1) {
+            return false;
+        }
+
+        $scheme = parse_url($icon, PHP_URL_SCHEME);
+        if ($scheme !== null) {
+            return in_array(strtolower((string) $scheme), ['http', 'https'], true)
+                && filter_var($icon, FILTER_VALIDATE_URL) !== false;
+        }
+
+        $relativePath = ltrim($path, '/');
+
+        return str_starts_with($relativePath, 'assets/')
+            && ! in_array('..', explode('/', $relativePath), true);
     }
 
     private function serviceData(): array

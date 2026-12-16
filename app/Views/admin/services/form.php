@@ -24,9 +24,9 @@ $val = static fn (string $key, string $default = '') => old($key, $item[$key] ??
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label for="serviceIcon" class="form-label">Ikon Bootstrap</label>
-                    <input id="serviceIcon" name="icon" maxlength="50" class="form-control" value="<?= esc($val('icon', 'bi-grid')) ?>" placeholder="bi-person-check" required>
-                    <div class="form-text">Contoh: <code>bi-person-check</code>, <code>bi-book</code>, <code>bi-award</code>.</div>
+                    <label for="serviceIcon" class="form-label">Ikon atau gambar</label>
+                    <input id="serviceIcon" name="icon" maxlength="500" class="form-control" value="<?= esc($val('icon', 'bi-grid')) ?>" placeholder="bi-person-check atau assets/images/logo.svg" required>
+                    <div class="form-text">Gunakan kelas Bootstrap Icons, URL PNG/SVG, atau path gambar dalam folder <code>public/assets</code>.</div>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label for="serviceColor" class="form-label">Warna kartu</label>

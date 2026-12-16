@@ -26,7 +26,13 @@
                         <td><?= (int) $item['sort_order'] ?></td>
                         <td>
                             <div class="d-flex align-items-center gap-2">
-                                <span class="rounded-3 text-white d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px;background:<?= esc($item['color']) ?>"><i class="bi <?= esc($item['icon']) ?>"></i></span>
+                                <span class="rounded-3 text-white d-inline-flex align-items-center justify-content-center" style="width:42px;height:42px;background:<?= esc($item['color']) ?>">
+                                    <?php if (str_starts_with((string) $item['icon'], 'bi-')): ?>
+                                        <i class="bi <?= esc($item['icon']) ?>"></i>
+                                    <?php else: ?>
+                                        <img src="<?= esc(preg_match('/^https?:\/\//i', $item['icon']) ? $item['icon'] : base_url($item['icon']), 'attr') ?>" alt="" width="30" height="30" style="object-fit:contain">
+                                    <?php endif; ?>
+                                </span>
                                 <div><b><?= esc($item['title']) ?></b><br><small class="text-muted"><?= esc($item['description']) ?></small></div>
                             </div>
                         </td>
